@@ -2370,14 +2370,12 @@ a.dash-list-row:hover::after { opacity: 1; transform: translate(0, -50%); }
 .dash-hero-big .u { margin-left: 4px; font-size: calc(15px * var(--fs, 1)); font-weight: 400; letter-spacing: 0; color: rgba(255, 255, 255, 0.82); }
 .dash-hero-status { margin-top: 8px; font-size: calc(13px * var(--fs, 1)); color: rgba(255, 255, 255, 0.82); }
 .dash-hero-goals .dash-hero-fig.goal { display: flex; flex-direction: column; }
-.dash-hero-from { margin-top: 8px; font-size: calc(13px * var(--fs, 1)); font-weight: 600; color: #ffd25e; }
+.dash-hero-from { margin-top: 8px; font-size: calc(13px * var(--fs, 1)); font-weight: 500; color: #ffffff; }
 .dash-hero-goals .dash-hero-status { margin-top: auto; padding-top: 8px; }
-/* 그해 목표를 넘긴 지표. 못 미친 지표는 띠에 올리지 않는다 */
-.dash-hero-wins { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.dash-hero-wins li {
-  padding: 5px 12px; border-radius: 999px; background: rgba(255, 210, 94, 0.16); color: #ffd25e;
-  font-size: calc(13px * var(--fs, 1)); font-weight: 600;
-}
+/* 그해 목표를 넘긴 지표. 못 미친 지표는 띠에 올리지 않는다.
+   노란 글씨, 알약 모양은 강조색이 둘로 보여 흰 글자로만 둔다(2026-11-29 unslop 진단) */
+.dash-hero-wins { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.dash-hero-wins li { font-size: calc(13px * var(--fs, 1)); font-weight: 500; color: #ffffff; }
 @media (max-width: 900px) {
   .dash-hero-goals { grid-template-columns: 1fr; }
   .dash-hero-big { font-size: calc(32px * var(--fs, 1)); }
@@ -2406,10 +2404,12 @@ a.dash-list-row:hover::after { opacity: 1; transform: translate(0, -50%); }
 .icex { padding: 24px 28px; }
 .icex-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 24px; flex-wrap: wrap; }
 .icex-head h2 { font-size: calc(20px * var(--fs, 1)); }
-.icex-sum { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
-.icex-sum > div { padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--indigo-100); display: flex; gap: 6px; font-size: calc(13px * var(--fs, 1)); }
+/* 요약 숫자는 알약 대신 가운뎃점으로 나눈 한 줄 글자(2026-11-29 unslop 진단) */
+.icex-sum { margin: 0; display: flex; gap: 4px 0; flex-wrap: wrap; font-size: calc(13px * var(--fs, 1)); }
+.icex-sum > div { display: flex; gap: 6px; }
+.icex-sum > div + div::before { content: '·'; margin: 0 12px; color: var(--text-3); }
 .icex-sum dt { color: var(--text-2); }
-.icex-sum dd { margin: 0; font-weight: 700; color: var(--accent-on-soft); font-variant-numeric: tabular-nums; }
+.icex-sum dd { margin: 0; font-weight: 600; color: var(--text-1); font-variant-numeric: tabular-nums; }
 .icex-flow { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
 .icex-step { display: flex; }
 .icex-card { padding: 16px 18px 14px; }
