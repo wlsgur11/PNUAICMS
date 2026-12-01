@@ -100,6 +100,8 @@
 
 /* 다크는 남색 없이 무채색 단계로만. 파랑은 밝은 단계로 올려 대비를 맞춘다 */
 :root[data-theme="dark"] {
+  /* 스크롤바, select, 날짜 입력, 체크박스 같은 브라우저 기본 부품도 어둡게 그린다 */
+  color-scheme: dark;
   --indigo-900: #c4dcf3;
   --indigo-800: #8bbbe8;
   --indigo-700: #8bbbe8;
