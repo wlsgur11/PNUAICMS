@@ -647,13 +647,17 @@ a {
 }
 .student-detail > .card + .card { margin-top: 0; }
 @media (min-width: 1200px) {
+  /* 상담은 첫 줄에서만 기본 정보 옆에 둔다. 상담이 아래 줄까지 차지하면 상담이 짧을 때
+     오른쪽이 통째로 비고 왼쪽 카드만 좁게 쌓였다. 나머지 카드는 전체 너비로 내린다 */
   .student-detail {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: "info counsel" "programs counsel" "projects counsel" "intern counsel";
-    /* 상담이 왼쪽보다 길면 남는 높이를 마지막 줄이 받는다. 안 그러면 왼쪽 카드 사이가 벌어진다 */
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "info counsel" "programs programs" "projects projects" "intern intern";
     align-items: start;
   }
+  /* 상담 카드 높이는 기본 정보에 맞춘다. contain: size 로 줄 높이 계산에서 빠지고,
+     상담이 많으면 카드 안에서 스크롤한다 */
+  .student-counsel { align-self: stretch; contain: size; }
+  .student-counsel > .card { height: 100%; overflow-y: auto; }
 }
 
 .card-head {
