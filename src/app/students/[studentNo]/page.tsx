@@ -320,7 +320,7 @@ export default function StudentDetailPage() {
           </div>
         </div>
 
-        <div style={{ gridArea: 'counsel' }}>
+        <div className="student-counsel" style={{ gridArea: 'counsel' }}>
           <CounselingCard studentNo={s.studentNo} rows={s.counselings} onChanged={reload} />
         </div>
 
