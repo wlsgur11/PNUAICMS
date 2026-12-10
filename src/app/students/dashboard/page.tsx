@@ -6,7 +6,6 @@ import useSWR from 'swr';
 import PageHeader from '@/components/PageHeader';
 import CountBars from '@/components/CountBars';
 import { gradeLabel } from '@/lib/enums';
-import CountUp from '@/components/CountUp';
 import FadeContent from '@/components/FadeContent';
 import { clickKeys } from '@/lib/a11y';
 import type { StudentListRow } from '@/lib/student-shape';
@@ -23,7 +22,7 @@ function StatCard({ label, value }: { label: string; value: number }) {
   return (
     <div className="kpi-cell">
       <div className="kpi-label">{label}</div>
-      <div className="kpi-value"><CountUp end={value} /><span className="kpi-unit">명</span></div>
+      <div className="kpi-value">{(value).toLocaleString('ko-KR')}<span className="kpi-unit">명</span></div>
     </div>
   );
 }

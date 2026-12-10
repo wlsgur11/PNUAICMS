@@ -37,10 +37,10 @@ function Axis({ label, items }: { label: string; items: { key: string; count: nu
   if (total === 0) return null;
   return (
     <div style={{ display: 'flex', gap: 10, alignItems: 'baseline' }}>
-      <span style={{ fontSize: 'calc(12px * var(--fs, 1))', color: 'var(--text-3)', flex: '0 0 56px' }}>{label}</span>
+      <span style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-3)', flex: '0 0 56px' }}>{label}</span>
       <span style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
         {items.map((x) => (
-          <span key={x.key} style={{ fontSize: 'calc(12px * var(--fs, 1))', color: 'var(--text-2)' }}>
+          <span key={x.key} style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-2)' }}>
             {x.key} <span className="dash-num" style={{ color: 'var(--text-1)', fontWeight: 500 }}>{x.count}</span>
             <span style={{ color: 'var(--text-3)' }}> · {((x.count / total) * 100).toFixed(0)}%</span>
           </span>
@@ -63,7 +63,7 @@ export default function InternshipStatsCard({ year, data, composition }: {
     <div className="card dash-card intern-card">
       <div className="dash-head">
         <h2>인턴십 교육 실적</h2>
-        <p>실적 자료의 교육인원과 연계취업자를 합산한 값입니다. 해외 인턴십은 SW중심대학 성과지표에도 반영됩니다.</p>
+        <p>실적 자료의 교육인원, 연계취업자 합계. 해외 인턴십은 SW중심대학 지표에도 반영</p>
       </div>
       {/* 넓은 화면에서는 올해, 전체 누적, 구성을 세 칸으로 나란히 둔다(카드가 구역 폭 전체를 쓴다) */}
       <div className="intern-body">

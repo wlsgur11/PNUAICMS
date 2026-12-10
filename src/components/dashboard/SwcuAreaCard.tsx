@@ -13,11 +13,11 @@ export default function SwcuAreaCard({ areas, year }: { areas: SwcuArea[]; year:
     <div className="card dash-card">
       <div className="dash-head">
         <h2>SW중심대학 영역별</h2>
-        <p>{year}년 지표를 영역별로 묶은 달성 현황입니다. 미달 지표가 많은 영역을 위에 표시합니다.</p>
+        <p>{year}년 기준, 미달 지표가 많은 영역부터</p>
       </div>
 
       {areas.length === 0 ? (
-        <div className="empty" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>
+        <div className="empty" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>
           {year}년 성과지표가 아직 등록되지 않았습니다. 위쪽 연도 버튼에서 다른 연도를 선택하세요.
         </div>
       ) : (
@@ -25,8 +25,8 @@ export default function SwcuAreaCard({ areas, year }: { areas: SwcuArea[]; year:
           {areas.map((a) => (
             <div key={a.area} className="area-row" style={{ padding: '10px 0', borderBottom: '1px solid var(--slate-100)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, marginBottom: 7 }}>
-                <span style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-2)' }}>{a.area}</span>
-                <span className="dash-num" style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-2)' }}>
+                <span style={{ fontSize: 'calc(14px * var(--fs, 1))', color: 'var(--text-2)' }}>{a.area}</span>
+                <span className="dash-num" style={{ fontSize: 'calc(14px * var(--fs, 1))', color: 'var(--text-2)' }}>
                   <b style={{ color: 'var(--text-1)', fontWeight: 600 }}>{a.met}</b>/{a.total}개 달성
                   {a.unmet > 0 && <span style={{ color: 'var(--red-600)' }}> · 미달 {a.unmet}</span>}
                   {a.na > 0 && <span style={{ color: 'var(--text-3)' }}> · 판정 없음 {a.na}</span>}

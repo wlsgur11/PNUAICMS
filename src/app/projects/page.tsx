@@ -76,7 +76,7 @@ function ProjectsPageInner() {
             <option value="">트랙 전체</option>
             {(facets?.track ?? []).map((v) => <option key={v} value={v}>{v}</option>)}
           </select>
-          <input placeholder="기업·교수·연구주제 검색..." value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
+          <input placeholder="기업·교수·연구주제 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
           <div className="spacer" />
           <button type="button" className="btn" onClick={reset}>초기화</button>
           {/* 필터는 이미 자동 반영된다. 이 버튼은 디바운스를 건너뛰고 지금 바로 조회하는 용도. */}
@@ -86,7 +86,7 @@ function ProjectsPageInner() {
       </form>
 
       {rows && (
-        <div className="muted" style={{ margin: '16px 2px 0', fontSize: 'calc(13px * var(--fs, 1))' }}>
+        <div className="muted" style={{ margin: '16px 2px 0', fontSize: 'calc(14px * var(--fs, 1))' }}>
           검색 결과 <strong style={{ color: 'var(--slate-900)' }}>{rows.length.toLocaleString()}</strong>건
         </div>
       )}
@@ -113,7 +113,7 @@ function ProjectsPageInner() {
               <tr><td colSpan={7} className="empty">조건에 맞는 프로젝트가 없습니다.</td></tr>
             ) : (
               rows.map((r, i) => (
-                <tr key={r.id} className="row-click row-appear" style={{ animationDelay: `${Math.min(i, 15) * 0.035}s` }}
+                <tr key={r.id} className="row-click"
                     role="button" tabIndex={0}
                     onClick={() => setSelected(r)}
                     onKeyDown={clickKeys(() => setSelected(r))}>
@@ -122,7 +122,7 @@ function ProjectsPageInner() {
                   <td className="center" style={{ whiteSpace: 'nowrap' }}>{r.dept || '-'}</td>
                   <td>
                     {r.professorName || '-'}
-                    {r.labName ? <><br /><span className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))' }}>{r.labName}</span></> : null}
+                    {r.labName ? <><br /><span className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>{r.labName}</span></> : null}
                   </td>
                   <td><span className="ellipsis" style={{ maxWidth: 280 }}>{r.title || '-'}</span></td>
                   <td>
@@ -138,7 +138,7 @@ function ProjectsPageInner() {
         </table>
       </div>
       </FadeContent>
-      <p className="muted" style={{ marginTop: 10, fontSize: 'calc(12px * var(--fs, 1))' }}>※ 행을 클릭하면 프로젝트 상세를 볼 수 있습니다.</p>
+      <p className="muted" style={{ marginTop: 10, fontSize: 'calc(13px * var(--fs, 1))' }}>※ 행을 클릭하면 프로젝트 상세를 볼 수 있습니다.</p>
 
       {selected && (
         <div className="modal-root">

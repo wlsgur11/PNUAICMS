@@ -21,14 +21,11 @@ export default function StudentBlock({ s }: { s: StudentSummary }) {
     <div className="card dash-card">
       <div className="dash-head">
         <h2>학생 관리 현황</h2>
-        <p>
-          실적 파일에서 모인 학번과 직접 등록한 학생을 합한 수입니다. 재학생 수와는 다릅니다.
-          상담 횟수가 적은 고학년은 따로 집계했습니다.
-        </p>
+        <p>실적 파일의 학번과 직접 등록한 학생 합계(재학생 수와 다름)</p>
       </div>
 
       {s.total === 0 ? (
-        <div className="empty" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>등록된 학생이 없습니다.</div>
+        <div className="empty" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>등록된 학생이 없습니다.</div>
       ) : (
         <>
           <div className="dash-metrics" style={{ marginBottom: 22 }}>

@@ -13,8 +13,7 @@ export default function PipelineBlock({ pipeline }: { pipeline: Pipeline }) {
     <div className="card dash-card">
       <div className="dash-head">
         <h2>기업 파이프라인</h2>
-        <p>협력 기업의 진행 단계별 분포입니다. 미접촉 단계에 남아 있는 기업 수와 협의중 대비 협약완료 비중을 확인하실 수 있습니다.</p>
-      </div>
+              </div>
 
       {pipeline.byStatus.map((s, i) => (
         <Link key={s.status} href={`/companies?status=${encodeURIComponent(s.status)}`} className="dash-list-row">

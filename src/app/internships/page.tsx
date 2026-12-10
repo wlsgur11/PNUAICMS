@@ -68,7 +68,7 @@ function InternshipsPageInner() {
             <option value="">국내외 전체</option>
             {(facets?.domestic ?? []).map((v) => <option key={v} value={v}>{v}</option>)}
           </select>
-          <input placeholder="기업·프로그램 검색..." value={filters.q} onChange={(e) => set('q', e.target.value)} />
+          <input placeholder="기업·프로그램 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} />
           <div className="spacer" />
           <button type="button" className="btn" onClick={reset}>초기화</button>
           {/* 필터는 이미 자동 반영된다. 이 버튼은 디바운스를 건너뛰고 지금 바로 조회하는 용도. */}
@@ -78,7 +78,7 @@ function InternshipsPageInner() {
       </form>
 
       {rows && (
-        <div className="muted" style={{ margin: '16px 2px 0', fontSize: 'calc(13px * var(--fs, 1))' }}>
+        <div className="muted" style={{ margin: '16px 2px 0', fontSize: 'calc(14px * var(--fs, 1))' }}>
           검색 결과 <strong style={{ color: 'var(--slate-900)' }}>{rows.length.toLocaleString()}</strong>건
         </div>
       )}
@@ -107,7 +107,7 @@ function InternshipsPageInner() {
               <tr><td colSpan={9} className="empty">조건에 맞는 인턴십이 없습니다.</td></tr>
             ) : (
               rows.map((r, i) => (
-                <tr key={r.id} className={`${r.companyId ? 'row-click ' : ''}row-appear`} style={{ animationDelay: `${Math.min(i, 15) * 0.035}s` }}
+                <tr key={r.id} className={r.companyId ? 'row-click' : undefined}
                     role={r.companyId ? 'button' : undefined} tabIndex={r.companyId ? 0 : undefined}
                     onClick={r.companyId ? () => router.push(`/companies/${r.companyId}`) : undefined}
                     onKeyDown={r.companyId ? clickKeys(() => router.push(`/companies/${r.companyId}`)) : undefined}>
@@ -127,7 +127,7 @@ function InternshipsPageInner() {
         </table>
       </div>
       </FadeContent>
-      <p className="muted" style={{ marginTop: 10, fontSize: 'calc(12px * var(--fs, 1))' }}>※ CMS에 등록된 기업은 행을 클릭하면 기업 상세로 이동합니다. 회색 기업명은 아직 미등록(이름만 보존)입니다.</p>
+      <p className="muted" style={{ marginTop: 10, fontSize: 'calc(13px * var(--fs, 1))' }}>※ CMS에 등록된 기업은 행을 클릭하면 기업 상세로 이동합니다. 회색 기업명은 아직 미등록(이름만 보존)입니다.</p>
     </>
   );
 }

@@ -54,12 +54,12 @@ export default function SwcuBlock({ swcu, year }: { swcu: SwcuSummary; year: num
     <div className="card dash-card">
       <div className="dash-head">
         <h2>SW중심대학 성과지표</h2>
-        <p>목표에 못 미친 지표를 부족분이 큰 순서로 보여 드립니다.</p>
+        <p>부족분이 큰 순서</p>
       </div>
 
       {swcu.total === 0 ? (
         <>
-          <div className="empty" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>
+          <div className="empty" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>
             {year}년 성과지표가 아직 등록되지 않았습니다. 위쪽 연도 버튼에서 다른 연도를 선택하세요.
           </div>
           {/* 선택 연도에 지표가 없어도 다른 해의 추이는 보여 준다. 카드가 통째로
@@ -92,7 +92,7 @@ export default function SwcuBlock({ swcu, year }: { swcu: SwcuSummary; year: num
                     '0.01818181818181818 / 0.05%' 가 나온다 */}
                 <span className="num" style={{ color: 'var(--red-600)' }}>
                   {formatSwcuValue(u.actual, u.unit)}
-                  <span style={{ fontSize: 'calc(12px * var(--fs, 1))', color: 'var(--text-3)' }}>
+                  <span style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-3)' }}>
                     {' / '}{formatSwcuValue(u.target, u.unit)}{u.unit === '%' ? '' : (u.unit ?? '')}
                   </span>
                 </span>

@@ -77,7 +77,7 @@ export default function DistributionBlock({ distribution }: { distribution: Dist
       <div className="dash-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
         <div>
           <h2>쏠림 진단</h2>
-          <p>산학협력 과제의 학과, 분과, 유형별 분포입니다. 전체 연도 누적 기준입니다.</p>
+          <p>전체 연도 누적</p>
         </div>
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           {AXES.map((a) => (
@@ -89,7 +89,7 @@ export default function DistributionBlock({ distribution }: { distribution: Dist
       </div>
 
       {total === 0 ? (
-        <div className="empty" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>이 조건에 해당하는 데이터가 없습니다.</div>
+        <div className="empty" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>이 조건에 해당하는 데이터가 없습니다.</div>
       ) : (
         <>
           <div style={{ display: 'flex', height: 8, borderRadius: 2, overflow: 'hidden', marginBottom: 18 }}>
@@ -129,7 +129,7 @@ export default function DistributionBlock({ distribution }: { distribution: Dist
                   </span>
                   <span className="num">
                     {x.count}
-                    <span style={{ fontSize: 'calc(12px * var(--fs, 1))', color: 'var(--text-3)', fontWeight: 400 }}> · {((x.count / total) * 100).toFixed(0)}%</span>
+                    <span style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-3)', fontWeight: 400 }}> · {((x.count / total) * 100).toFixed(0)}%</span>
                   </span>
                 </>
               );

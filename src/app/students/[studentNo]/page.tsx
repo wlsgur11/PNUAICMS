@@ -36,7 +36,7 @@ function ProgramGrid({ title, data }: { title: string; data: string[] }) {
     <div className="card">
       <div className="card-title" style={{ marginBottom: 10 }}><span className="accent-bar" />{title} <span className="muted" style={{ fontWeight: 400 }}>({data.length}건)</span></div>
       {data.length === 0
-        ? <div className="empty" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>참여한 사업이 없습니다.</div>
+        ? <div className="empty" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>참여한 사업이 없습니다.</div>
         : (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {data.map((v, i) => <span key={i} className="tag tag-slate">{v}</span>)}
@@ -171,7 +171,7 @@ function CounselingCard({ studentNo, rows, onChanged }: {
           editing === c.id ? <div key={c.id}>{editor}</div> : (
             <div key={c.id} className="soft-card" style={{ padding: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-                <div style={{ fontSize: 'calc(12px * var(--fs, 1))', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ fontSize: 'calc(13px * var(--fs, 1))', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
                   {/* 창업 상담은 진로 상담과 성격이 달라 한눈에 갈려야 한다 */}
                   <span className={`tag ${c.type === '창업상담' ? 'tag-amber' : 'tag-indigo'}`}>{c.type || '진로상담'}</span>
                   <span className="muted">{c.counselDate || '-'} · {c.counselor || '상담자 미기재'}</span>

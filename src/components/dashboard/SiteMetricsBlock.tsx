@@ -10,7 +10,7 @@ import { SITE_METRICS, type SiteCard, type SiteMetric } from '@/lib/site-metrics
  * 카드 하나씩 대표 숫자, 세부 숫자, 활용처, 주요 기능을 모은다.
  * 다른 사이트 숫자는 손으로 넣은 값이라 카드마다 기준일을 적고, AICMS 만 실시간이다.
  */
-const small = 'calc(12px * var(--fs, 1))';
+const small = 'calc(13px * var(--fs, 1))';
 
 function Num({ m, size }: { m: SiteMetric; size?: 'lg' }) {
   if (m.value == null) return <span style={{ color: 'var(--text-3)', fontWeight: 400 }}>-</span>;
@@ -41,11 +41,11 @@ function SiteDetailModal({ site, live, onClose }: { site: SiteCard; live: boolea
       <div className="modal-card" role="dialog" aria-modal="true" aria-label={site.name}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <h3 className="modal-title" style={{ margin: 0 }}>{site.name}</h3>
-          <span className="tag tag-slate" style={{ padding: '2px 8px', fontSize: 'calc(11px * var(--fs, 1))' }}>
+          <span className="tag tag-slate" style={{ padding: '2px 8px', fontSize: 'calc(12px * var(--fs, 1))' }}>
             {site.since ? `${site.since}부터 운영` : '운영 중'}
           </span>
         </div>
-        <div style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-2)', marginTop: 6, lineHeight: 1.7 }}>
+        <div style={{ fontSize: 'calc(14px * var(--fs, 1))', color: 'var(--text-2)', marginTop: 6, lineHeight: 1.7 }}>
           {site.description ?? site.summary}
         </div>
 
@@ -60,7 +60,7 @@ function SiteDetailModal({ site, live, onClose }: { site: SiteCard; live: boolea
                     <span style={{ fontWeight: 600, fontSize: 'calc(14px * var(--fs, 1))' }}>{p.name}</span>
                     <span style={{ fontSize: small, color: 'var(--text-3)' }}>{p.period}</span>
                   </div>
-                  <div style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-2)', marginTop: 4, lineHeight: 1.6 }}>{p.result}</div>
+                  <div style={{ fontSize: 'calc(14px * var(--fs, 1))', color: 'var(--text-2)', marginTop: 4, lineHeight: 1.6 }}>{p.result}</div>
                 </div>
               ))}
             </div>

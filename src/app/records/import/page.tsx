@@ -39,9 +39,9 @@ function DiffFile({ d, kind, open, onToggle }: {
     <div className="diff-file" id={anchorOf(kind, d.year)}>
       <button type="button" className="diff-file-head" onClick={onToggle}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ color: 'var(--text-3)', fontSize: 'calc(11px * var(--fs, 1))' }}>{open ? '▾' : '▸'}</span>
+          <span style={{ color: 'var(--text-3)', fontSize: 'calc(12px * var(--fs, 1))' }}>{open ? '▾' : '▸'}</span>
           {d.year === '미기재' ? '연도 미기재' : `${d.year}년`}
-          <span className="muted" style={{ fontWeight: 400, fontSize: 'calc(12px * var(--fs, 1))' }}>{before} → {after}건</span>
+          <span className="muted" style={{ fontWeight: 400, fontSize: 'calc(13px * var(--fs, 1))' }}>{before} → {after}건</span>
         </span>
         <span className="diff-file-stat">
           {d.addedTotal > 0 && <span className="add">+{d.addedTotal}</span>}
@@ -163,7 +163,7 @@ function PreviewTable({ p }: { p: RecordsPreview }) {
           </div>
         ))}
 
-        <p className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))', lineHeight: 1.7 }}>
+        <p className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', lineHeight: 1.7 }}>
           엑셀에 든 연도별 현황판: {p.yearStats.join(', ') || '없음'}
           <br />
           기업, 컨택 이력, 학생은 지워지지 않습니다. 학생은 추가와 이름 보완만 됩니다.
@@ -217,10 +217,10 @@ function UnmatchedCard() {
       </div>
 
       {data.total === 0 ? (
-        <div className="empty" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>모든 실적이 기업에 연결되어 있습니다.</div>
+        <div className="empty" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>모든 실적이 기업에 연결되어 있습니다.</div>
       ) : (
         <>
-          <p className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', lineHeight: 1.7, margin: '0 0 14px' }}>
+          <p className="muted" style={{ fontSize: 'calc(14px * var(--fs, 1))', lineHeight: 1.7, margin: '0 0 14px' }}>
             엑셀에 적힌 이름이 CMS 기업과 달라 안 붙은 것들입니다.
             <br />
             <b>이미 CMS에 있는 기업</b>이면 오른쪽에서 골라 <b>연결</b>하세요. 그 표기가 해당 기업의
@@ -241,8 +241,8 @@ function UnmatchedCard() {
               padding: '9px 0', borderTop: '1px solid var(--slate-100)',
             }}>
               <span style={{ flex: '1 1 180px', minWidth: 0 }}>
-                <b style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>{r.name}</b>
-                <span className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))', marginLeft: 8 }}>
+                <b style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>{r.name}</b>
+                <span className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', marginLeft: 8 }}>
                   {[r.projects && `과제 ${r.projects}`, r.internships && `인턴십 ${r.internships}`].filter(Boolean).join(' · ')}
                 </span>
               </span>
@@ -331,13 +331,13 @@ export default function RecordsImportPage() {
         </p>
         <input type="file" accept=".xlsx" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
 
-        {busy && !preview && <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', marginTop: 12 }}>파일을 읽는 중…</div>}
+        {busy && !preview && <div className="muted" style={{ fontSize: 'calc(14px * var(--fs, 1))', marginTop: 12 }}>파일을 읽는 중…</div>}
 
         {preview && preview.lostYears.length > 0 && (
           <label style={{
             display: 'flex', alignItems: 'flex-start', gap: 8, marginTop: 14,
             padding: '10px 12px', background: 'var(--danger-soft-bg)',
-            color: 'var(--danger-soft-text)', borderRadius: 'var(--radius)', fontSize: 'calc(13px * var(--fs, 1))', lineHeight: 1.6,
+            color: 'var(--danger-soft-text)', borderRadius: 'var(--radius)', fontSize: 'calc(14px * var(--fs, 1))', lineHeight: 1.6,
           }}>
             <input type="checkbox" checked={acceptLoss} onChange={(e) => setAcceptLoss(e.target.checked)}
                    style={{ marginTop: 3 }} />
@@ -353,7 +353,7 @@ export default function RecordsImportPage() {
                   disabled={busy || !preview || (preview.lostYears.length > 0 && !acceptLoss)}>
             {busy && preview ? '적재 중…' : '적용'}
           </button>
-          {!preview && <span className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))' }}>파일을 고르면 바뀌는 내용을 먼저 보여 드립니다.</span>}
+          {!preview && <span className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>파일을 고르면 바뀌는 내용을 먼저 보여 드립니다.</span>}
           {preview && (
             <button className="btn btn-sm" onClick={() => pick(null)} disabled={busy}>취소</button>
           )}
@@ -363,7 +363,7 @@ export default function RecordsImportPage() {
           <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--slate-100)' }}>
             <div className="info-label" style={{ marginBottom: 6 }}>최근 업로드 원본</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <span className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>
+              <span className="muted" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>
                 {original.filename} · {Math.max(1, Math.round(original.size / 1024)).toLocaleString()}KB · {new Date(original.createdAt).toLocaleString('ko-KR')}
               </span>
               <a className="btn btn-sm" href="/api/records/original" download>원본 내려받기</a>
@@ -392,10 +392,10 @@ export default function RecordsImportPage() {
           {result.unmatchedCompanies.length > 0 && (
             <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--slate-100)' }}>
               <div className="info-label" style={{ marginBottom: 6 }}>CMS에 없는 기업 (원본 이름으로 보존됨)</div>
-              <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', lineHeight: 1.9, maxHeight: 260, overflow: 'auto' }}>
+              <div className="muted" style={{ fontSize: 'calc(14px * var(--fs, 1))', lineHeight: 1.9, maxHeight: 260, overflow: 'auto' }}>
                 {result.unmatchedCompanies.join(', ')}
               </div>
-              <p className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))', marginTop: 8 }}>
+              <p className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', marginTop: 8 }}>
                 ※ 아래 <b>아직 기업에 안 붙은 실적</b>에서 기존 기업에 바로 연결할 수 있습니다.
               </p>
             </div>
