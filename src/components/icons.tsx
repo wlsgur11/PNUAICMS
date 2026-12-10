@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type IconName = 'dashboard' | 'building' | 'chart' | 'award' | 'school' | 'external' | 'chevron' | 'users';
+export type IconName = 'dashboard' | 'building' | 'chart' | 'award' | 'school' | 'external' | 'chevron' | 'users' | 'bolt';
 
 const PATHS: Record<IconName, ReactNode> = {
   dashboard: (
@@ -53,6 +53,7 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M21 20c0-2.3-1.3-4-3.5-4.7" />
     </>
   ),
+  bolt: <path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z" />,
 };
 
 export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
