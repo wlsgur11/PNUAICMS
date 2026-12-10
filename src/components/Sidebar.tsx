@@ -73,6 +73,14 @@ const GROUPS: Group[] = [
       { href: '/students/topcit', label: 'TOPCIT' },
     ],
   },
+  {
+    key: 'automation',
+    label: '업무자동화',
+    icon: 'bolt',
+    items: [
+      { href: '/automation/asset-stickers', label: '자산 스티커 인쇄' },
+    ],
+  },
 ];
 
 type Props = {
