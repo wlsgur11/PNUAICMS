@@ -29,14 +29,11 @@ export default function FollowUpBlock({ data }: { data: FollowUp }) {
     <div className="card dash-card">
       <div className="dash-head">
         <h2>다음 컨택 대상</h2>
-        <p>
-          협약이 끝나지 않은 기업 중 우선순위가 높고 오래 조용한 곳부터입니다.
-          이름을 누르시면 해당 기업으로 이동합니다.
-        </p>
+        <p>협약 전 기업 중 우선순위가 높고 오래 연락 없는 곳부터</p>
       </div>
 
       {data.total === 0 ? (
-        <div className="empty" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>후속 조치가 남은 기업이 없습니다.</div>
+        <div className="empty" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>후속 조치가 남은 기업이 없습니다.</div>
       ) : (
         <>
           <div className="dash-metrics" style={{ marginBottom: 18 }}>
@@ -65,10 +62,10 @@ export default function FollowUpBlock({ data }: { data: FollowUp }) {
               <span className="name">
                 {c.name}
                 {c.priority && (
-                  <span className="badge" style={{ marginLeft: 6, fontSize: 'calc(11px * var(--fs, 1))' }}>{c.priority}</span>
+                  <span className="badge" style={{ marginLeft: 6, fontSize: 'calc(12px * var(--fs, 1))' }}>{c.priority}</span>
                 )}
               </span>
-              <span style={{ fontSize: 'calc(12px * var(--fs, 1))', color: 'var(--text-3)', textAlign: 'right' }}>
+              <span style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-3)', textAlign: 'right' }}>
                 {c.status}
                 <br />
                 {sinceLabel(c.lastContact)}

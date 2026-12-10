@@ -71,7 +71,7 @@ export default function DashboardPage() {
       {isGeneral && (
         <div className="card" style={{ marginBottom: 16 }}>
           <div className="card-title"><span className="accent-bar" />접근 권한 대기 중</div>
-          <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', lineHeight: 1.6, marginTop: 6 }}>
+          <div className="muted" style={{ fontSize: 'calc(14px * var(--fs, 1))', lineHeight: 1.6, marginTop: 6 }}>
             현재 일반 계정입니다. 관리자(슈퍼관리자)가 권한을 부여하면 기업, 학생, 실적 데이터에 접근할 수 있습니다.
           </div>
         </div>
