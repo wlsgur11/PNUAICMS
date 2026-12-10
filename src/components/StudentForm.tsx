@@ -211,7 +211,7 @@ export default function StudentForm({ initial, mode }: { initial?: StudentFormDa
               <div className="card-title">{group === 'swPrograms' ? 'SW중심대학 사업' : '부트캠프 사업'}</div>
               <button type="button" className="btn btn-sm" onClick={() => addProgram(group)}>＋ 추가</button>
             </div>
-            {f[group].length === 0 && <div className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))' }}>참여한 사업이 없습니다. ‘＋ 추가’로 입력하세요.</div>}
+            {f[group].length === 0 && <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>참여한 사업이 없습니다. ‘＋ 추가’로 입력하세요.</div>}
             {f[group].map((v, i) => (
               <div key={i} style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
                 <input value={v} onChange={(e) => setProgram(group, i, e.target.value)} placeholder="사업명" style={{ flex: 1 }} />

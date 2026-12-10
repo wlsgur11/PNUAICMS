@@ -5,23 +5,35 @@ import { goSection } from './DashSectionBar';
 import type { DashboardData, GoalMetric } from '@/lib/dashboard-shape';
 
 /**
- * 대시보드 맨 위 파란 띠. 로그인 없이 처음 들어오는 화면이라 이 띠가 랜딩 역할을 한다.
- * 가장 자랑할 숫자만 둔다(2026-11-26 사용자, 실장님 의견).
- *  - 큰 단: 규모가 크거나 해마다 늘어난 숫자 셋. 산학 과제(4년 전 대비, 연속 증가), 협력 기업, 참여 학부생
- *  - 작은 단: 그해 목표를 넘긴 지표만. 못 미친 지표는 아래 '목표 대비' 카드에서 본다
- * 예전에는 목표 대비 지표를 문장으로 한 줄 더 적었고, 미달 지표가 맨 위에 크게 보였다.
+ * 대시보드 첫머리. 로그인 없이 처음 들어오는 화면이라 랜딩 역할을 한다.
+ * 2026-12-10 파란 띠, 노란 알약을 걷고(사용자: AI 같음) 흰 판 하나에 결론부터 말하게 바꿨다(사용자: 처음에 힘을 줘야 함).
+ *  - 결론 문장: 산학 과제 건수와 증가 흐름이 제목. 그 아래 누적 과제, 협력 기업, 참여 학부생 한 줄(2026-11-26 실장님이 고른 자랑 숫자)
+ *  - 오른쪽: 최근 4년 산학 과제 막대. 결론 문장의 근거. 고른 해만 파랑
+ *  - 아래: 산학, 인턴십, SW중심대학 요약 셋(사용자: 세 영역 요약을 위에). 못 미친 지표도 남은 폭으로 적는다.
+ *    칸마다 막대를 넣어 봤다가 뺐다(사용자: 숫자와 한 줄이 낫다)
  */
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
-function Fig({ to, label, children, className }: { to: string; label: string; children: React.ReactNode; className: string }) {
-  // 누르면 그 숫자를 풀어 보여 주는 구역으로 내려간다
+// 로그인 전에는 기업, 실적 구역이 없어 목표 카드로 보낸다
+const go = (id: string) => goSection(document.getElementById(id) ? id : 'sec-goals');
+
+function Fig({ to, label, children }: { to: string; label: string; children: React.ReactNode }) {
   return (
-    <div className={`dash-hero-fig ${className}`} role="link" tabIndex={0} aria-label={`${label}, 자세히 보기`}
-      onClick={() => goSection(to)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goSection(to); } }}>
+    <div className="dash-hero-fig" role="link" tabIndex={0} aria-label={`${label}, 자세히 보기`}
+      onClick={() => go(to)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(to); } }}>
       {children}
     </div>
   );
+}
+
+// 참여율 한 줄: 넘겼으면 달성, 아니면 목표까지 남은 폭
+function goalLine(m: GoalMetric) {
+  if (m.achieved == null) return null;
+  if (m.target == null) return { ok: false, text: `참여율 ${pct(m.achieved)}` };
+  return m.achieved >= m.target
+    ? { ok: true, text: `참여율 ${pct(m.achieved)}, 목표 ${pct(m.target)} 달성` }
+    : { ok: false, text: `참여율 ${pct(m.achieved)}, 목표까지 ${((m.target - m.achieved) * 100).toFixed(1)}%p` };
 }
 
 export default function DashHero({ data, years, onYear }: {
@@ -31,29 +43,33 @@ export default function DashHero({ data, years, onYear }: {
 }) {
   const t = data.totals;
   const g = data.goals;
+  const sw = g.swcu;
 
   // 산학 과제: 고른 해까지 최근 4년에서 연속 증가 햇수
   const trend = data.trend.filter((p) => p.year <= data.year).slice(-4);
   let streak = 0;
   for (let i = trend.length - 1; i > 0 && trend[i].projects > trend[i - 1].projects; i--) streak++;
-  // 숫자 바로 아래 한 줄: 여러 해 늘었으면 출발점과 연속 증가, 아니면 전년 대비
-  const d = t.projects.delta;
-  const growth = streak >= 2
-    ? `${trend[trend.length - 1 - streak].year}년 ${trend[trend.length - 1 - streak].projects.toLocaleString('ko-KR')}건에서 ${streak}년 연속 증가`
-    : d == null ? null : d === 0 ? '전년과 같음' : `전년 대비 ${d > 0 ? '+' : ''}${d}건`;
 
-  // 목표를 넘긴 지표만 작은 단에 올린다
-  const metGoal = (m: GoalMetric) => m.achieved != null && m.target != null && m.achieved >= m.target;
-  const wins = [
-    metGoal(g.industry) && `산학협력 참여율 ${pct(g.industry.achieved!)} (목표 ${pct(g.industry.target!)} 달성)`,
-    metGoal(g.internship) && `인턴십 참여율 ${pct(g.internship.achieved!)} (목표 ${pct(g.internship.target!)} 달성)`,
-    g.swcu.total > 0 && g.swcu.met === g.swcu.total && `SW중심대학 지표 ${g.swcu.total}개 모두 달성`,
-  ].filter((x): x is string => !!x);
+  const n = t.projects.value.toLocaleString('ko-KR');
+  const d = t.projects.delta;
+  const from = trend[trend.length - 1 - streak];
+  const headline = streak >= 2
+    ? `산학 과제 ${n}건, ${streak}년 연속 증가`
+    : d != null && d > 0 ? `산학 과제 ${n}건, 전년보다 ${d}건 증가` : `산학 과제 ${n}건`;
+  const sub = streak >= 2 ? `${from.year}년 ${from.projects.toLocaleString('ko-KR')}건에서 해마다 늘었습니다` : null;
+  const max = Math.max(1, ...trend.map((p) => p.projects));
+
+  const ind = goalLine(g.industry);
+  const intern = goalLine(g.internship);
+  const swDiff = sw.prevMet != null ? sw.met - sw.prevMet : 0;
+  const swLine = sw.prevMet != null && sw.prevTotal != null
+    ? `전년 ${sw.prevMet}/${sw.prevTotal}${swDiff !== 0 ? `, ${swDiff > 0 ? '+' : ''}${swDiff}개` : ''}`
+    : sw.unmetCount > 0 ? `미달 ${sw.unmetCount}개` : null;
 
   return (
     <section className="dash-hero" aria-labelledby="dash-hero-title">
       <div className="dash-hero-top">
-        <h1 id="dash-hero-title" className="dash-hero-title">AI융합교육원 산학협력 성과</h1>
+        <p className="dash-hero-kicker">{data.year}년 AI융합교육원 산학협력 성과</p>
         {years.length > 1 && (
           <div className="dash-hero-years" role="group" aria-label="연도">
             {years.map((y) => (
@@ -66,37 +82,55 @@ export default function DashHero({ data, years, onYear }: {
         )}
       </div>
 
-      {/* 키는 자리 번호. 이름에 연도가 들어가 키로 쓰면 연도를 바꿀 때 새로 그려져 0 부터 다시 굴러간다 */}
-      <div className="dash-hero-goals">
-        <Fig to="sec-records" label={`${data.year}년 산학 과제 ${t.projects.value}건`} className="goal">
-          <div className="dash-hero-label">{data.year}년 산학 과제</div>
-          <div className="dash-hero-big"><CountUp end={t.projects.value} duration={1300} /><span className="u">건</span></div>
-          {/* 막대를 깔았다가 뺐다(2026-11-26 사용자 의견). 옆 카드와 같은 숫자와 글 구성으로 맞춘다 */}
-          {growth && <div className="dash-hero-from">{growth}</div>}
-          <div className="dash-hero-status">누적 {t.projects.total.toLocaleString('ko-KR')}건</div>
-        </Fig>
+      <div className="dash-hero-body">
+        <div className="dash-hero-lead">
+          <h1 id="dash-hero-title" className="dash-hero-title">{headline}</h1>
+          {sub && <p className="dash-hero-sub">{sub}</p>}
+          <p className="dash-hero-meta">
+            <span>누적 산학 과제 <b>{t.projects.total.toLocaleString('ko-KR')}건</b></span>
+            <span>협력 기업 <b>{t.companies.value.toLocaleString('ko-KR')}곳</b></span>
+            {g.industry.students != null && <span>산학 참여 학부생 <b>{g.industry.students.toLocaleString('ko-KR')}명</b></span>}
+          </p>
+        </div>
 
-        <Fig to="sec-companies" label={`협력 기업 ${t.companies.value}곳`} className="goal">
-          <div className="dash-hero-label">협력 기업</div>
-          <div className="dash-hero-big"><CountUp end={t.companies.value} duration={1300} /><span className="u">곳</span></div>
-          <div className="dash-hero-status">실적 있는 기업 {data.partnerCompanies.toLocaleString('ko-KR')}곳</div>
-        </Fig>
-
-        <Fig to="sec-goals" label={`${data.year}년 산학 과제 참여 학부생 ${g.industry.students ?? '-'}명`} className="goal">
-          <div className="dash-hero-label">{data.year}년 산학 과제 참여 학부생</div>
-          <div className="dash-hero-big">
-            {g.industry.students == null ? '-' : <CountUp end={g.industry.students} duration={1300} />}
-            <span className="u">명</span>
-          </div>
-          {g.internship.students != null && <div className="dash-hero-status">인턴십 참여 학부생 {g.internship.students}명</div>}
-        </Fig>
+        {trend.length > 1 && (
+          <figure className="dash-hero-trend" aria-label="연도별 산학 과제 건수">
+            <div className="dash-hero-cols">
+              {trend.map((p) => (
+                <div key={p.year} className={p.year === data.year ? 'col on' : 'col'}>
+                  <b>{p.projects.toLocaleString('ko-KR')}</b>
+                  <i style={{ height: `${Math.round((p.projects / max) * 120)}px` }} />
+                  <span>{p.year}</span>
+                </div>
+              ))}
+            </div>
+            <figcaption>연도별 산학 과제 (건)</figcaption>
+          </figure>
+        )}
       </div>
 
-      {wins.length > 0 && (
-        <ul className="dash-hero-wins">
-          {wins.map((w) => <li key={w}>{w}</li>)}
-        </ul>
-      )}
+      {/* 키는 자리 번호. 이름에 연도가 들어가 키로 쓰면 연도를 바꿀 때 새로 그려져 0 부터 다시 굴러간다 */}
+      <div className="dash-hero-goals">
+        <Fig to="sec-records" label={`${data.year}년 산학 과제 ${t.projects.value}건`}>
+          <div className="dash-hero-label">산학협력</div>
+          <div className="dash-hero-big"><CountUp end={t.projects.value} duration={1300} /><span className="u">건</span></div>
+          {ind && <div className={ind.ok ? 'dash-hero-status ok' : 'dash-hero-status'}>{ind.text}</div>}
+        </Fig>
+
+        <Fig to="sec-records" label={`${data.year}년 인턴십 ${t.internships.value}건`}>
+          <div className="dash-hero-label">인턴십</div>
+          <div className="dash-hero-big"><CountUp end={t.internships.value} duration={1300} /><span className="u">건</span></div>
+          {intern && <div className={intern.ok ? 'dash-hero-status ok' : 'dash-hero-status'}>{intern.text}</div>}
+        </Fig>
+
+        <Fig to="sec-swcu" label={`SW중심대학 지표 ${sw.total}개 중 ${sw.met}개 달성`}>
+          <div className="dash-hero-label">SW중심대학 성과지표</div>
+          <div className="dash-hero-big">
+            <CountUp end={sw.met} duration={1300} /><span className="u">/ {sw.total}개 달성</span>
+          </div>
+          {swLine && <div className="dash-hero-status">{swLine}</div>}
+        </Fig>
+      </div>
     </section>
   );
 }

@@ -19,11 +19,11 @@ export default function LabRankCard({ labs }: {
     <div className="card dash-card lab-card">
       <div className="dash-head">
         <h2>연구실별 산학 과제</h2>
-        <p>과제 수가 많은 연구실입니다. 이름을 누르시면 해당 교수의 과제 목록으로 이동합니다. 전체 연도 누적 기준입니다.</p>
+        <p>전체 연도 누적</p>
       </div>
 
       {labs.top.length === 0 ? (
-        <div className="empty" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>연구실이 연결된 과제가 없습니다.</div>
+        <div className="empty" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>연구실이 연결된 과제가 없습니다.</div>
       ) : (
         <>
           <div className="fill-rows">
@@ -31,7 +31,7 @@ export default function LabRankCard({ labs }: {
             <Link key={`${l.professor}|${l.lab ?? ''}`} href={`/projects?q=${encodeURIComponent(l.professor)}`} className="dash-list-row">
               <span className="name">
                 {l.professor}
-                {l.lab && <span style={{ color: 'var(--text-3)', fontSize: 'calc(12px * var(--fs, 1))' }}> · {l.lab}</span>}
+                {l.lab && <span style={{ color: 'var(--text-3)', fontSize: 'calc(13px * var(--fs, 1))' }}> · {l.lab}</span>}
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span className="dash-bar" style={{ '--bar-w': '70px' } as React.CSSProperties}>

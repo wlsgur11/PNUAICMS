@@ -78,7 +78,7 @@ function CompaniesInner() {
       <form onSubmit={(e) => { e.preventDefault(); apply(); }}>
         <div className="filter-bar">
           <input
-            placeholder="기업명 검색..."
+            placeholder="기업명 검색"
             value={filters.q}
             onChange={(e) => set('q', e.target.value)}
           />
@@ -153,7 +153,7 @@ function CompaniesInner() {
           </div>
           {/* 협력 항목 체크박스 (선택한 모든 항목을 만족하는 기업만) */}
           <div className="filter-bar" style={{ marginTop: 12 }}>
-            <span className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', fontWeight: 600 }}>협력 항목:</span>
+            <span className="muted" style={{ fontSize: 'calc(14px * var(--fs, 1))', fontWeight: 600 }}>협력 항목:</span>
             {COLLAB_FIELDS.map((cf) => (
               <label key={cf.key} className="collab-toggle">
                 <input
@@ -164,13 +164,13 @@ function CompaniesInner() {
                 {cf.label}
               </label>
             ))}
-            <span className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))' }}>※ 선택한 항목을 모두 만족하는 기업만 표시</span>
+            <span className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>※ 선택한 항목을 모두 만족하는 기업만 표시</span>
           </div>
         </div>
       </form>
 
       {rows && (
-        <div className="muted" style={{ margin: '16px 2px 0', fontSize: 'calc(13px * var(--fs, 1))' }}>
+        <div className="muted" style={{ margin: '16px 2px 0', fontSize: 'calc(14px * var(--fs, 1))' }}>
           검색 결과 <strong style={{ color: 'var(--slate-900)' }}>{rows.length.toLocaleString()}</strong>건
         </div>
       )}
@@ -194,14 +194,14 @@ function CompaniesInner() {
             ) : (
               rows.map((r, i) => (
                 <tr key={r.id}
-                    className={`row-click${r.isActive === false ? '' : ' row-appear'}`}
+                    className="row-click"
                     role="button" tabIndex={0}
                     onClick={() => router.push(`/companies/${r.id}`)}
                     onKeyDown={clickKeys(() => router.push(`/companies/${r.id}`))}
-                    style={r.isActive === false ? { opacity: 0.5 } : { animationDelay: `${Math.min(i, 15) * 0.035}s` }}>
+                    style={r.isActive === false ? { opacity: 0.5 } : undefined}>
                   <td>
                     <span className="link">{r.name}</span>
-                    {r.isActive === false && <span className="muted" style={{ marginLeft: 6, fontSize: 'calc(12px * var(--fs, 1))' }}>(비활성)</span>}
+                    {r.isActive === false && <span className="muted" style={{ marginLeft: 6, fontSize: 'calc(13px * var(--fs, 1))' }}>(비활성)</span>}
                   </td>
                   <td>{r.professor || '-'}</td>
                   <td className="center">

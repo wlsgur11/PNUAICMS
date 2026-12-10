@@ -58,12 +58,12 @@ function RoundResult({ r }: { r: Round }) {
       <div className="survey-grid" style={{ marginBottom: 14 }}>
         <div className="card">
           <div className="card-title" style={{ marginBottom: 4 }}>수준 분포</div>
-          <div className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))', marginBottom: 10 }}>응시 {r.attended}명 기준</div>
+          <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', marginBottom: 10 }}>응시 {r.attended}명 기준</div>
           <CountBars items={r.levels} of={r.attended} />
         </div>
         <div className="card">
           <div className="card-title" style={{ marginBottom: 4 }}>영역별 평균 점수</div>
-          <div className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))', marginBottom: 10 }}>영역마다 만점이 달라 영역끼리 높낮이를 비교하지는 않습니다</div>
+          <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', marginBottom: 10 }}>영역마다 만점이 달라 영역끼리 높낮이를 비교하지는 않습니다</div>
           {r.areas.length ? <CountBars items={r.areas} unit="점" of={0} /> : <div className="empty">이 회차는 영역 점수가 없습니다</div>}
         </div>
       </div>
@@ -143,7 +143,7 @@ export default function TopcitPage() {
           <div className="survey-grid">
             <div className="card">
               <div className="card-title" style={{ marginBottom: 4 }}>수준 분포 (전 회차 합계)</div>
-              <div className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))', marginBottom: 10 }}>
+              <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', marginBottom: 10 }}>
                 응시 {overall.attended}명, 수준 3 이상 {overall.level3Up}명 ({pct(overall.level3Up, overall.attended)}). 같은 학생이 여러 번 보면 회차마다 따로 셉니다
               </div>
               <CountBars items={overall.levels} of={overall.attended} />

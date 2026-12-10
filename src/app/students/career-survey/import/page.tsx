@@ -73,7 +73,7 @@ export default function CareerSurveyImportPage() {
             {preview.skipped > 0 && <li>학번이 비어 건너뛴 응답 {preview.skipped}건</li>}
           </ul>
           <div className="muted" style={{ marginBottom: 6 }}>저장할 문항 {preview.questions.length}개</div>
-          <ol style={{ margin: 0, paddingLeft: 20, fontSize: 'calc(13px * var(--fs, 1))', lineHeight: 1.7 }}>
+          <ol style={{ margin: 0, paddingLeft: 20, fontSize: 'calc(14px * var(--fs, 1))', lineHeight: 1.7 }}>
             {preview.questions.map((q) => <li key={q}>{q}</li>)}
           </ol>
         </div>

@@ -27,21 +27,13 @@ export default function DashMotion({ children }: { children: React.ReactNode }) 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ease = 'power3.out';
 
-      // ── 첫 띠 ──
+      // ── 첫머리: 제목, 숫자, 달성 줄이 짧게 한 번 올라온다. 면을 펼치는 연출과 스크롤 시차는 뺐다(2026-12-10) ──
       const hero = root.current?.querySelector<HTMLElement>('.dash-hero');
       if (hero) {
-        const tl = gsap.timeline({ defaults: { ease } });
-        tl.from(hero, { clipPath: 'inset(0 0 100% 0 round 8px)', duration: 0.7, ease: 'power4.inOut' })
-          .from(hero.querySelectorAll('.dash-hero-title'), { y: 24, opacity: 0, duration: 0.6 }, '-=0.25')
-          .from(hero.querySelector('.dash-hero-years'), { y: -8, opacity: 0, duration: 0.4 }, '<0.1')
-          .from(hero.querySelectorAll('.dash-hero-fig'), { y: 28, opacity: 0, duration: 0.6, stagger: 0.07 }, '-=0.35')
-          .from(hero.querySelectorAll('.dash-hero-wins li'), { y: 8, opacity: 0, duration: 0.4, stagger: 0.08 }, '-=0.3');
-
-        // 띠가 화면 밖으로 나가는 동안 안쪽 글자가 조금 늦게 따라 올라간다(시차)
-        gsap.to(hero.querySelector('.dash-hero-top'), {
-          yPercent: -18, opacity: 0.4, ease: 'none',
-          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.4 },
-        });
+        gsap.timeline({ defaults: { ease } })
+          .from(hero.querySelectorAll('.dash-hero-top, .dash-hero-lead'), { y: 12, opacity: 0, duration: 0.5, stagger: 0.08 })
+          .from(hero.querySelectorAll('.dash-hero-cols i'), { scaleY: 0, duration: 0.6, stagger: 0.06 }, '-=0.3')
+          .from(hero.querySelectorAll('.dash-hero-fig'), { y: 16, opacity: 0, duration: 0.5, stagger: 0.06 }, '-=0.4');
       }
 
       // ── 구역 제목: 왼쪽에서 살짝 밀려 들어온다 ──

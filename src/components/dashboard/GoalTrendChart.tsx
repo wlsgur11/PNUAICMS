@@ -24,7 +24,7 @@ const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 export default function GoalTrendChart({ data }: { data: GoalTrendPoint[] }) {
   const rows = [...(data ?? [])].sort((a, b) => b.year - a.year);
   if (rows.length === 0) {
-    return <div className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))', padding: '18px 0', textAlign: 'center' }}>추이를 그릴 연도 데이터가 없습니다.</div>;
+    return <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', padding: '18px 0', textAlign: 'center' }}>추이를 그릴 연도 데이터가 없습니다.</div>;
   }
   // 막대 끝은 달성률과 목표 중 큰 값에 여유를 둔다. 목표 눈금이 막대 끝에 붙지 않게
   const max = Math.max(0.01, ...rows.flatMap((d) => SERIES.flatMap((s) => {

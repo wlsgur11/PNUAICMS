@@ -67,7 +67,7 @@ function BaselineStrip({ h }: { h: HeadcountBaseline }) {
   return (
     <div style={{ display: 'flex', gap: '8px 28px', flexWrap: 'wrap', marginTop: 20 }}>
       {rows.map((r) => (
-        <span key={r.label} style={{ fontSize: 'calc(12px * var(--fs, 1))', color: 'var(--text-3)' }}>
+        <span key={r.label} style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-3)' }}>
           {r.label}{' '}
           <span className="dash-num" style={{ color: 'var(--text-1)', fontWeight: 500 }}>
             정컴 {r.cse ?? '-'}
@@ -95,8 +95,7 @@ export default function GoalCard({ industry, internship, swcu, year, trend, goal
     <div className="card dash-card">
       <div className="dash-head">
         <h2>{year}년 목표 대비</h2>
-        <p>산학협력과 인턴십 참여율, SW중심대학 성과지표의 달성 현황입니다.</p>
-      </div>
+              </div>
 
       <div className="dash-metrics">
         <Metric label="산학협력 참여율" m={industry} />

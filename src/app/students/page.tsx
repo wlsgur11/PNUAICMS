@@ -77,7 +77,7 @@ function StudentsPageInner() {
           <select value={filters.sort} onChange={(e) => set('sort', e.target.value)}>
             {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
-          <input placeholder="이름·학번·연락처·이메일 검색..." value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
+          <input placeholder="이름·학번·연락처·이메일 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
           <div className="spacer" />
           <button type="button" className="btn" onClick={reset}>초기화</button>
           {/* 필터는 이미 자동 반영된다. 이 버튼은 디바운스를 건너뛰고 지금 바로 조회하는 용도. */}
@@ -88,7 +88,7 @@ function StudentsPageInner() {
       </form>
 
       {rows && (
-        <div className="muted" style={{ margin: '16px 2px 0', fontSize: 'calc(13px * var(--fs, 1))' }}>
+        <div className="muted" style={{ margin: '16px 2px 0', fontSize: 'calc(14px * var(--fs, 1))' }}>
           검색 결과 <strong style={{ color: 'var(--slate-900)' }}>{rows.length.toLocaleString()}</strong>명
         </div>
       )}
@@ -118,7 +118,7 @@ function StudentsPageInner() {
               <tr><td colSpan={8} className="empty">조건에 맞는 학생이 없습니다.</td></tr>
             ) : (
               rows.map((r, i) => (
-                <tr key={r.studentNo} className="row-click row-appear" style={{ animationDelay: `${Math.min(i, 15) * 0.035}s` }}
+                <tr key={r.studentNo} className="row-click"
                     role="button" tabIndex={0}
                     onClick={() => router.push(`/students/${r.studentNo}`)}
                     onKeyDown={clickKeys(() => router.push(`/students/${r.studentNo}`))}>
@@ -137,7 +137,7 @@ function StudentsPageInner() {
         </table>
       </div>
       </FadeContent>
-      <p className="muted" style={{ marginTop: 10, fontSize: 'calc(12px * var(--fs, 1))' }}>※ 행을 클릭하면 학생 상세에서 전체 정보를 볼 수 있습니다.</p>
+      <p className="muted" style={{ marginTop: 10, fontSize: 'calc(13px * var(--fs, 1))' }}>※ 행을 클릭하면 학생 상세에서 전체 정보를 볼 수 있습니다.</p>
     </>
   );
 }

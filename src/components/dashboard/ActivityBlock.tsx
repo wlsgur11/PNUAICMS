@@ -58,10 +58,7 @@ export default function ActivityBlock({ a }: { a: UserActivity }) {
     <div className="card dash-card">
       <div className="dash-head">
         <h2>사용자 활동</h2>
-        <p>
-          시스템이 실제로 쓰이고 있는지 봅니다. 입력은 상담일, 컨택일이 아니라 기록을 입력한 날
-          기준이고 이번 주는 월요일부터 셉니다. 기업은 엑셀로 한꺼번에 등록한 것도 포함합니다.
-        </p>
+        <p>기록을 입력한 날 기준(상담일, 컨택일 아님), 이번 주는 월요일부터. 기업은 엑셀 일괄 등록 포함</p>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 36px', marginBottom: 18 }}>
@@ -72,7 +69,7 @@ export default function ActivityBlock({ a }: { a: UserActivity }) {
               {a.pendingUsers}명
             </span>
             {a.pendingUsers > 0 && (
-              <Link href="/admin/users" className="text-link" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>사용자 관리에서 승인</Link>
+              <Link href="/admin/users" className="text-link" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>사용자 관리에서 승인</Link>
             )}
           </div>
         )}

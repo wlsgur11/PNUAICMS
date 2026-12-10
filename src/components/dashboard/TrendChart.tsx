@@ -18,7 +18,7 @@ const SERIES = [
 export default function TrendChart({ data }: { data: TrendPoint[] }) {
   const rows = [...(data ?? [])].sort((a, b) => b.year - a.year);
   if (rows.length === 0) {
-    return <div className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))', padding: '18px 0', textAlign: 'center' }}>추이를 그릴 연도 데이터가 없습니다.</div>;
+    return <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', padding: '18px 0', textAlign: 'center' }}>추이를 그릴 연도 데이터가 없습니다.</div>;
   }
   const max = Math.max(1, ...rows.flatMap((d) => [d.projects, d.internships]));
   const nowYear = new Date().getFullYear();

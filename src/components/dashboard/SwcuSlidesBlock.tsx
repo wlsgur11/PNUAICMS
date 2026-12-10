@@ -63,7 +63,7 @@ const SLIDES: Slide[] = [
   },
 ];
 
-const small = 'calc(12px * var(--fs, 1))';
+const small = 'calc(13px * var(--fs, 1))';
 // 슬라이드 그림은 흰 바탕이라 다크 테마에서도 흰 판 위에 올린다
 const frame = { background: '#fff', borderRadius: 'var(--radius-sm)', border: '1px solid var(--slate-200)', padding: 8 };
 
@@ -78,7 +78,7 @@ function SlideCard({ s, onOpen }: { s: Slide; onOpen: () => void }) {
       <div style={{ ...frame, marginTop: 14 }}>
         <img src={s.image} alt={s.title} style={{ display: 'block', width: '100%', height: 180, objectFit: 'contain' }} />
       </div>
-      <div style={{ marginTop: 'auto', paddingTop: 12, textAlign: 'right', fontSize: 'calc(11px * var(--fs, 1))', color: 'var(--text-3)' }}>
+      <div style={{ marginTop: 'auto', paddingTop: 12, textAlign: 'right', fontSize: 'calc(12px * var(--fs, 1))', color: 'var(--text-3)' }}>
         눌러서 숫자 보기
       </div>
     </div>
@@ -98,7 +98,7 @@ function SlideModal({ s, onClose }: { s: Slide; onClose: () => void }) {
       <div className="modal-backdrop" onClick={onClose} />
       <div className="modal-card" role="dialog" aria-modal="true" aria-label={s.title} style={{ width: 960 }}>
         <h3 className="modal-title" style={{ margin: 0 }}>{s.title}</h3>
-        <div style={{ fontSize: 'calc(13px * var(--fs, 1))', color: 'var(--text-2)', marginTop: 6, lineHeight: 1.7 }}>{s.summary}</div>
+        <div style={{ fontSize: 'calc(14px * var(--fs, 1))', color: 'var(--text-2)', marginTop: 6, lineHeight: 1.7 }}>{s.summary}</div>
 
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(160px, 1fr))`, gap: 10, marginTop: 18 }}>
           {s.stats.map((m) => (

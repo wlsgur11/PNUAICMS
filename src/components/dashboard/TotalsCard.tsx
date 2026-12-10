@@ -71,7 +71,7 @@ export default function TotalsCard({ totals, partnerCompanies, year }: {
     <div className="card dash-card">
       <div className="dash-head">
         <h2>실적 요약</h2>
-        <p>산학 과제와 인턴십은 선택한 연도의 연간 실적입니다. 협력 기업과 MOU는 현재 기준입니다.</p>
+        <p>산학 과제, 인턴십은 선택 연도 실적. 협력 기업, MOU는 현재 기준</p>
       </div>
       <div className="totals-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '22px 20px' }}>
         <Tile label="협력 기업" tile={totals.companies} year={year} unit="곳" extra={`실적 있는 기업 ${partnerCompanies}곳`} />

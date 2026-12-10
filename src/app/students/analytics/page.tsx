@@ -4,7 +4,6 @@ import useSWR from 'swr';
 import PageHeader from '@/components/PageHeader';
 import CountBars from '@/components/CountBars';
 import { gradeLabel } from '@/lib/enums';
-import CountUp from '@/components/CountUp';
 import FadeContent from '@/components/FadeContent';
 
 type Stats = {
@@ -45,7 +44,7 @@ export default function StudentAnalyticsPage() {
         {kpis.map((c) => (
           <div key={c.label} className="kpi-cell">
             <div className="kpi-label">{c.label}</div>
-            <div className="kpi-value"><CountUp end={c.value} /><span className="kpi-unit">명</span></div>
+            <div className="kpi-value">{(c.value).toLocaleString('ko-KR')}<span className="kpi-unit">명</span></div>
             {c.sub && <div className="kpi-sub">{c.sub}</div>}
           </div>
         ))}

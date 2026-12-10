@@ -15,11 +15,10 @@ export default function RecentContactsBlock({ rows }: { rows: Row[] }) {
     <div className="card dash-card">
       <div className="dash-head">
         <h2>최근 컨택 이력</h2>
-        <p>가장 최근 기록 5건입니다. 행을 누르시면 전체 내용이 열립니다.</p>
-      </div>
+              </div>
 
       {rows.length === 0 ? (
-        <div className="empty" style={{ fontSize: 'calc(13px * var(--fs, 1))' }}>컨택 이력이 없습니다.</div>
+        <div className="empty" style={{ fontSize: 'calc(14px * var(--fs, 1))' }}>컨택 이력이 없습니다.</div>
       ) : (
         <div className="table-wrap" style={{ boxShadow: 'none', border: '1px solid var(--border)' }}>
           <table className="data-table">

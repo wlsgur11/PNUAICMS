@@ -83,7 +83,7 @@ export default function CareerSurveyPage() {
         {data.stats.map((s) => (
           <div key={s.q} className="card">
             <div className="card-title survey-q">{s.q}</div>
-            <div className="muted" style={{ fontSize: 'calc(12px * var(--fs, 1))', marginBottom: 10 }}>응답 {s.respondents}명</div>
+            <div className="muted" style={{ fontSize: 'calc(13px * var(--fs, 1))', marginBottom: 10 }}>응답 {s.respondents}명</div>
             {s.kind === 'choice' ? <CountBars items={s.items} of={s.respondents} /> : <TextAnswers texts={s.texts} />}
           </div>
         ))}
