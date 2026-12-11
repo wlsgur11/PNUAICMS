@@ -298,6 +298,7 @@ export default function AssetStickersPage() {
           )}
         </div>
       </div>
+      <style>{'@page { size: A4 portrait; margin: 0; }'}</style>
     </>
   );
 }

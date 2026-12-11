@@ -79,6 +79,7 @@ const GROUPS: Group[] = [
     icon: 'bolt',
     items: [
       { href: '/automation/asset-stickers', label: '자산 스티커 인쇄' },
+      { href: '/automation/awards', label: '상장 출력' },
     ],
   },
 ];
