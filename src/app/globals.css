@@ -2458,7 +2458,7 @@ a.dash-list-row:hover::after { opacity: 1; transform: translate(0, -50%); }
 .stk.drag .stk-drop { border-color: var(--accent); background: var(--accent-soft); }
 
 /* 종이: 폼텍 LS-3107 */
-.stk-sheet { page: stk-a4; position: relative; flex: none; width: 210mm; height: 297mm; margin-bottom: 28px; background: #fff; overflow: hidden; zoom: var(--z); box-shadow: 0 2px 10px rgba(28, 27, 25, .14), 0 1px 2px rgba(28, 27, 25, .16); }
+.stk-sheet { position: relative; flex: none; width: 210mm; height: 297mm; margin-bottom: 28px; background: #fff; overflow: hidden; zoom: var(--z); box-shadow: 0 2px 10px rgba(28, 27, 25, .14), 0 1px 2px rgba(28, 27, 25, .16); }
 .stk-label { position: absolute; width: 99.1mm; height: 33.9mm; padding: 3mm 2.5mm; outline: .2mm dashed #aaa; outline-offset: -.1mm; }
 .stk-label.alt { background: #e6effa; }
 .stk-label table { width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse; border: .5mm solid #000; font-family: GulimChe, Gulim, 'Malgun Gothic', sans-serif; font-size: 2.9mm; line-height: 1; -webkit-text-stroke: .1mm #000; color: #000; }
@@ -2476,7 +2476,7 @@ a.dash-list-row:hover::after { opacity: 1; transform: translate(0, -50%); }
   .stk-panel { position: static; max-height: none; }
 }
 
-@page stk-a4 { size: A4 portrait; margin: 0; }
+/* 용지 규칙은 page.tsx 의 <style> 로 이 화면에서만 건다(이름 붙인 @page 는 끝에 빈 Letter 장이 붙었음) */
 @media print {
   body:has(.stk-pages) .sidebar,
   body:has(.stk-pages) .page-head,
@@ -2489,4 +2489,94 @@ a.dash-list-row:hover::after { opacity: 1; transform: translate(0, -50%); }
   .stk-sheet:last-child { break-after: auto; }
   .stk-label.alt { background: none; }
   .stk-pages:not(.outline) .stk-label, .stk-label.empty { outline: none; }
+}
+
+/* ===== 업무자동화: 상장 출력 (/automation/awards) =====
+   왼쪽 시트(Univer), 오른쪽 인쇄와 미리보기. 상장은 종이라 다크 모드에서도 흰 바탕, 검은 글씨 그대로 */
+.awd { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 24px; align-items: start; }
+.awd-sheet { padding: 0; overflow: hidden; height: calc(100vh - 160px); min-height: 480px; }
+.awd-sheet > div { width: 100%; height: 100%; }
+.awd-panel { position: sticky; top: 16px; padding: 0; max-height: calc(100vh - 32px); overflow-y: auto; }
+.awd-panel section { padding: 18px 20px; }
+.awd-panel section + section { border-top: 1px solid var(--border); }
+.awd-panel .card-title { margin-bottom: 12px; }
+.awd-actions { display: flex; gap: 8px; }
+.awd-actions .btn { flex: 1; justify-content: center; }
+.awd-cap { margin-top: 10px; font-size: calc(13px * var(--fs, 1)); line-height: 1.6; color: var(--text-3); }
+.awd-warn { color: var(--amber-soft-text); }
+.awd-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: calc(14px * var(--fs, 1)); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.awd-preview { display: flex; justify-content: center; }
+.awd-preview .awd-cert { zoom: .5; box-shadow: 0 2px 10px rgba(0, 0, 0, .14), 0 1px 2px rgba(0, 0, 0, .16); }
+.awd-empty { padding: 48px 0; text-align: center; font-size: calc(14px * var(--fs, 1)); line-height: 1.8; color: var(--text-3); }
+.awd-set { display: flex; flex-direction: column; gap: 12px; }
+.awd-set label { display: flex; flex-direction: column; gap: 6px; font-size: calc(14px * var(--fs, 1)); color: var(--text-2); }
+.awd-set label small { font-size: calc(13px * var(--fs, 1)); color: var(--text-3); }
+.awd-set .awd-radio { flex-direction: row; align-items: center; gap: 8px; color: var(--text-1); cursor: pointer; }
+.awd-set input[type="text"], .awd-set input[type="number"], .awd-set textarea {
+  padding: 8px 10px; border: 1px solid var(--slate-300); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text-1); font: inherit; font-size: calc(14px * var(--fs, 1));
+}
+.awd-set textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+.awd-set input:focus, .awd-set textarea:focus { outline: none; border-color: var(--accent); }
+.awd-set input[type="number"] { width: 90px; }
+@media (max-width: 1280px) {
+  .awd { grid-template-columns: 1fr; }
+  .awd-panel { position: static; max-height: none; }
+}
+
+/* ── 상장 서식: HWP 원본(2026-149~155 쪽) 표 구조를 mm 그대로 옮김 (상장_자동출력.html 그대로, 값 건드리지 말 것) ──
+   용지 A4, 표 위치 왼쪽 20mm·위 26.15mm, 7행 4열. 글꼴 '한양궁서'는 한글이 HY궁서(HYGSRB.TTF, 한컴오피스 동봉)로 그림
+   → 같은 HY궁서 사용. 윈도우에 설치돼 있어야 하며, 없으면 궁서체로 대체됨.
+   HWP 줄 간격은 글자가 줄 칸 맨 위에 붙으므로, CSS 반행간(half-leading)만큼 위로 당겨 맞춤.
+   CMS 본문 설정(word-break: keep-all 등)이 상속되지 않게 맨 위에서 되돌림 */
+.awd-cert { position: relative; flex: none; width: 210mm; height: 297mm; background: #fff; overflow: hidden; color: #000;
+            font-family: "HYgsrB", "HY궁서B", "GungsuhChe", "궁서체", serif; line-height: 1;
+            font-size: 16px; font-weight: 400; letter-spacing: normal; text-align: left; word-break: normal; overflow-wrap: normal; }
+/* 원본 한글 PDF에서 확인한 글꼴: 팀명·성명 줄의 영문/문장부호는 함초롬바탕, 「」는 HY해서 */
+.awd-cert .hcr { font-family: "HCR Batang", "함초롬바탕", serif; line-height: 0; }  /* 다른 글꼴이 줄 높이를 늘리지 않게 */
+.awd-cert .br { font-family: "HYhaeseo", "HY해서", "HYgsrB", serif; line-height: 0;
+                display: inline-block; text-indent: 0; }  /* 크롬은 양쪽정렬 때 「」 옆에도 간격을 벌림, 한글은 공백만 → 묶어서 막음 */
+.awd-cert > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.awd-cert .tbl { position: absolute; left: 21mm; top: 27.15mm;  /* 여백 20/26.15mm + 표 바깥 여백 1mm */ width: 167.39mm;
+                 display: grid; grid-template-columns: 6.5mm 69.21mm 30.86mm 60.82mm; }
+/* 셀: HWP처럼 최소 높이 + 세로 가운데 정렬 (내용이 넘치면 행이 늘어남) */
+.awd-cert .c { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.awd-cert .r0 { grid-column: 1 / 5; height: 48.26mm; position: relative; display: block; }
+.awd-cert .no { position: absolute; top: 9.88mm; left: 9mm; font-size: 14pt; white-space: pre; }
+.awd-cert .title { position: absolute; top: 24.69mm; left: 0; right: 0; text-align: center; font-size: 47pt; white-space: pre; }
+.awd-cert .r1 { grid-column: 1 / 5; height: 7.76mm; }
+.awd-cert .award { grid-column: 1 / 3; min-height: 14.6mm; text-align: center; font-size: 28pt; white-space: pre;
+                   font-family: "GungsuhChe", "궁서체", serif; }  /* 원본: 상 이름만 궁서체 */
+.awd-cert .who { grid-column: 3 / 5; min-height: 14.6mm; padding-left: 2.91mm; font-size: 18pt; }
+.awd-cert .kv { display: grid; grid-template-columns: auto 1fr; word-break: keep-all;
+                line-height: 8.26mm; margin: -.955mm 0;  /* 18pt, 줄간격 130%: 글자를 줄 칸 맨 위로 */ }
+.awd-cert .kv > span { white-space: pre; }
+.awd-cert .kv > span:last-child { white-space: pre-wrap; overflow-wrap: anywhere;  /* 띄어쓰기 없는 긴 팀명도 칸 안에서 줄바꿈 (셀에서 Alt+Enter로 직접 끊어도 됨) */
+                                  padding-left: .18em; text-indent: -.18em; }  /* 원본: 둘째 줄은 공백 7칸(3.5글자)에서 시작 = 첫 줄보다 0.18글자 안쪽 */
+.awd-cert .kv.team { line-height: 1; margin: 0; }  /* 원본: 팀명 둘째 줄은 줄간격 100% */
+.awd-cert .blank { grid-column: 1 / 3; min-height: 14.6mm; }
+.awd-cert .r4 { grid-column: 1 / 5; min-height: 103.04mm; }
+.awd-cert .r4 > div { padding: 11.66mm 0 7.67mm; }  /* 위: 빈 줄 2개, 아래: 날짜 줄간격 + 빈 줄 */
+.awd-cert .body { margin: -3.855mm 6.97mm 0 8.72mm; font-size: 23pt; line-height: 15.82mm;  /* 23pt, 줄간격 195% */
+                  text-indent: .5em; text-align: justify; word-break: normal; white-space: pre-wrap; }  /* 원본의 앞 공백 2칸(반각) = 1em, 한글 글자 단위 줄나눔 = HWP 설정 */
+.awd-cert .date { margin-top: 10.555mm;  /* 마지막 본문 줄 아래 여백 3.855 + 빈 줄 6.7 (마진 겹침 방지로 합쳐 둠) */ text-align: center; font-size: 18pt; }
+.awd-cert .r5a { min-height: 14.42mm; }
+.awd-cert .org { grid-column: 2 / 4; padding-top: 1.76mm; position: relative; left: -1mm;  /* 한글 PDF와 맞춘 보정 */ text-align: center; font-size: 22pt; white-space: pre; }
+.awd-cert .signer { padding-left: 3.49mm; font-size: 30pt; white-space: pre; }
+
+.awd-print { display: none; }
+.awd-off { margin-top: 12px; }
+/* 용지 규칙(@page A4, 여백 0)은 이 화면이 열려 있을 때만 page.tsx 의 <style> 로 건다.
+   이름 붙인 @page 를 쓰면 상장 뒤에 남는 요소가 기본 용지(Letter) 빈 장으로 한 장 더 나왔다 */
+@media print {
+  body:has(.awd-print) .sidebar,
+  body:has(.awd-print) .page-head,
+  .awd { display: none !important; }
+  body:has(.awd-print) .main { padding: 0; }
+  body:has(.awd-print) { background: #fff; }
+  body:has(.awd-print) .app-shell { min-height: 0; }
+  .awd-print { display: block; }
+  .awd-print .awd-cert { break-after: page; }
+  .awd-print .awd-cert > * { translate: var(--ox, 0) var(--oy, 0); }  /* 프린터 위치 보정: 테두리와 글자를 함께 옮김 */
+  .awd-print .awd-cert:last-child { break-after: auto; }  /* 마지막 장 뒤 빈 장 방지 */
 }

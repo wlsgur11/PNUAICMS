@@ -24,6 +24,8 @@
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "@prisma/client": "^5.22.0",
+    "@univerjs/preset-sheets-core": "1.6.3",
+    "@univerjs/presets": "1.6.3",
     "adm-zip": "^0.6.1",
     "ag-grid-community": "^36.2.0",
     "ag-grid-react": "^36.2.0",
