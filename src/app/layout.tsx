@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 // 첫 그림 전에 테마와 글자 크기를 정한다. 나중에 적용하면 기본값으로 한 번
 // 그렸다가 바뀌어서 화면이 튄다. 글자 크기는 정해 둔 단계만 받아들인다
-const THEME_INIT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');d.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');d.setAttribute('data-sidebar',localStorage.getItem('sidebarCollapsed')==='1'?'collapsed':'expanded');var s=Number(localStorage.getItem('fontScale'));if([90,100,110,125,150,175].indexOf(s)>=0&&s!==100){d.style.setProperty('--fs',String(s/100));}}catch(e){d.setAttribute('data-theme','light');d.setAttribute('data-sidebar','expanded');}})();`;
+const THEME_INIT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');d.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');d.setAttribute('data-sidebar',localStorage.getItem('sidebarCollapsed')==='1'?'collapsed':'expanded');var s=Number(localStorage.getItem('fontScaleV2'));if([80,90,100,110,120,140].indexOf(s)>=0&&s!==100){d.style.setProperty('--fs',String(s/100*1.25));}}catch(e){d.setAttribute('data-theme','light');d.setAttribute('data-sidebar','expanded');}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();

@@ -15,9 +15,12 @@ import { useEffect, useState } from 'react';
  *
  * 고른 값은 이 브라우저에 남아 다음에 들어와도 그대로다.
  */
-const STEPS = [90, 100, 110, 125, 150, 175] as const;
+// 12/10 자문 의견: 예전 125%를 새 100%로. 단계는 예전 100~175% 범위를 그대로 덮는다(80% = 예전 100%)
+export const BASE = 1.25; // globals.css :root --fs 와 같은 값
+export const STEPS = [80, 90, 100, 110, 120, 140] as const;
 const DEFAULT = 100;
-export const UI_SCALE_KEY = 'fontScale';
+// 값의 뜻이 바뀌어 키도 바꿨다. 예전 키에 남은 125 같은 값이 새 기준으로 잘못 읽히지 않게
+export const UI_SCALE_KEY = 'fontScaleV2';
 
 /** 유효한 단계로 맞춘다. 저장된 값이 망가져 있어도 화면이 깨지지 않게 */
 export function normalizeScale(v: unknown): number {
@@ -33,7 +36,7 @@ export default function UiScale() {
   }, []);
 
   const apply = (next: number) => {
-    document.documentElement.style.setProperty('--fs', String(next / 100));
+    document.documentElement.style.setProperty('--fs', String((next / 100) * BASE));
     try { localStorage.setItem(UI_SCALE_KEY, String(next)); } catch { /* 저장만 실패하고 배율은 적용된다 */ }
     setPct(next);
   };
