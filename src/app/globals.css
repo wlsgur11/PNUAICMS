@@ -2596,6 +2596,7 @@ a.dash-list-row:hover::after { opacity: 1; transform: translate(0, -50%); }
 @media print {
   body:has(.awd-print) .sidebar,
   body:has(.awd-print) .page-head,
+  .awd-tabs,
   .awd { display: none !important; }
   body:has(.awd-print) .main { padding: 0; }
   body:has(.awd-print) { background: #fff; }
