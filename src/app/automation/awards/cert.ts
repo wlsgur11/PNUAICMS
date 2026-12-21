@@ -25,7 +25,7 @@ export const SAMPLE = [
 ];
 
 // ── 값 변환 ──
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 export function fmtDate(v: unknown) {
   const s = String(v ?? '').trim();
   if (/^\d{5}(\.\d+)?$/.test(s)) { // 엑셀 날짜 일련값

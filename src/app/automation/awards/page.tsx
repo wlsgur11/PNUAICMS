@@ -4,17 +4,23 @@ import '@univerjs/preset-sheets-core/lib/index.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import PageHeader from '@/components/PageHeader';
 import { COLS, DEFAULT_CFG, KEYS, SAMPLE, certHTML, type AwardCfg, type AwardRow } from './cert';
+import { APPOINT_COLS, DOC_DEFAULT, DOC_META, DOC_SAMPLE, docHTML, type DocCfg, type DocKind } from './docs';
 
 /**
- * 상장 출력. 상장_자동출력.html(2026-12-11)을 CMS 화면에 옮김.
+ * 상장, 증서 출력. 상장_자동출력.html(2026-12-11)을 CMS 화면에 옮기고 이수증, 장학증서, 위촉장 탭을 더함.
+ * 탭마다 시트와 문구 설정을 따로 저장 (상장 탭의 저장 키는 예전 그대로).
  * 발급대장 행을 시트(Univer, 무료 공개 코어만 사용)에 붙여넣으면 한글 원본과 같은 상장으로 미리보기, 인쇄.
  * 시트와 설정은 이 브라우저(localStorage)에만 저장. 서식 값은 cert.ts, 인쇄 규칙은 globals.css 의 .awd-*
  */
 const MAX_ROWS = 1000;
-const LS_SHEET = 'award.sheet.v1', LS_CFG = 'award.cfg.v3', LS_OFF = 'award.offset.v1';
+const LS_SHEET = 'award.sheet.v1', LS_CFG = 'award.cfg.v3', LS_OFF = 'award.offset.v1', LS_KIND = 'award.kind.v1', LS_DOC = 'award.doccfg.v1';
+type Kind = 'award' | DocKind;
+const KINDS: [Kind, string][] = [['award', '상장'], ...(Object.keys(DOC_META) as DocKind[]).map((k): [Kind, string] => [k, DOC_META[k].label])];
+const sheetKey = (k: Kind) => (k === 'award' ? LS_SHEET : `award.sheet.${k}.v1`);
+const colsOf = (k: Kind) => (k === 'appoint' ? APPOINT_COLS : COLS);
 
-function blankSnapshot(rows: string[][]) {
-  const cellData: Record<number, Record<number, { v: string; s?: string }>> = { 0: Object.fromEntries(COLS.map((c, i) => [i, { v: c, s: 'hdr' }])) };
+function blankSnapshot(rows: string[][], cols: string[]) {
+  const cellData: Record<number, Record<number, { v: string; s?: string }>> = { 0: Object.fromEntries(cols.map((c, i) => [i, { v: c, s: 'hdr' }])) };
   rows.forEach((row, ri) => { cellData[ri + 1] = Object.fromEntries(row.map((v, ci) => [ci, { v }])); });
   return {
     id: 'ledger', name: '발급대장', sheetOrder: ['s1'], styles: { hdr: { bl: 1, bg: { rgb: '#f1ead2' } } },
@@ -39,7 +45,9 @@ type Workbook = { getActiveSheet(): Sheet; save(): unknown };
 export default function AwardsPage() {
   const sheetEl = useRef<HTMLDivElement>(null);
   const wbRef = useRef<Workbook | null>(null);
+  const [kind, setKind] = useState<Kind | null>(null); // 저장된 탭을 읽은 뒤 시트를 띄움
   const [cfg, setCfg] = useState<AwardCfg>(DEFAULT_CFG);
+  const [docCfg, setDocCfg] = useState<Record<DocKind, DocCfg>>(DOC_DEFAULT);
   const [rows, setRows] = useState<AwardRow[]>([]);
   const [sel, setSel] = useState<AwardRow[]>([]);
   const [cur, setCur] = useState(0);
@@ -77,12 +85,20 @@ export default function AwardsPage() {
   useEffect(() => {
     try { setCfg({ ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(LS_CFG) || '{}') }); } catch { /* 깨진 설정은 기본값 */ }
     try { const o = JSON.parse(localStorage.getItem(LS_OFF) || 'null'); if (Array.isArray(o)) setOff(o); } catch { /* 기본값 0 */ }
+    try {
+      const d = JSON.parse(localStorage.getItem(LS_DOC) || '{}');
+      setDocCfg(Object.fromEntries((Object.keys(DOC_DEFAULT) as DocKind[]).map((k) => [k, { ...DOC_DEFAULT[k], ...d[k] }])) as Record<DocKind, DocCfg>);
+    } catch { /* 깨진 설정은 기본값 */ }
+    const k = localStorage.getItem(LS_KIND) as Kind | null;
+    setKind(k && KINDS.some(([x]) => x === k) ? k : 'award');
   }, []);
 
   // 시트는 브라우저에서만 띄운다. 개발 모드에서 두 번 붙었다 떨어져도 하나만 남게 정리
   useEffect(() => {
+    if (!kind) return;
     let dead = false;
     let dispose = () => {};
+    setRows([]); setSel([]); setCur(0); setPrinting(null);
     (async () => {
       try {
         const [{ createUniver, LocaleType, mergeLocales }, { UniverSheetsCorePreset }, { default: koKR }] = await Promise.all([
@@ -97,8 +113,8 @@ export default function AwardsPage() {
           presets: [UniverSheetsCorePreset({ container: sheetEl.current, header: false, footer: false })],
         });
         let saved = null;
-        try { saved = JSON.parse(localStorage.getItem(LS_SHEET) || 'null'); } catch { /* 깨진 저장본은 예시로 */ }
-        const wb = (univerAPI as unknown as { createWorkbook(d: unknown): Workbook }).createWorkbook(saved ?? blankSnapshot(SAMPLE));
+        try { saved = JSON.parse(localStorage.getItem(sheetKey(kind)) || 'null'); } catch { /* 깨진 저장본은 예시로 */ }
+        const wb = (univerAPI as unknown as { createWorkbook(d: unknown): Workbook }).createWorkbook(saved ?? blankSnapshot(kind === 'award' ? SAMPLE : DOC_SAMPLE[kind], colsOf(kind)));
         wbRef.current = wb;
         wb.getActiveSheet().getRange(1, 0).activate(); // 바로 Ctrl+V 하면 A2에 들어가도록
 
@@ -106,17 +122,32 @@ export default function AwardsPage() {
         let t: ReturnType<typeof setTimeout>;
         const sub = univerAPI.addEvent(univerAPI.Event.CommandExecuted, () => {
           clearTimeout(t);
-          t = setTimeout(() => { sync(); localStorage.setItem(LS_SHEET, JSON.stringify(wb.save())); }, 150);
+          t = setTimeout(() => { sync(); localStorage.setItem(sheetKey(kind), JSON.stringify(wb.save())); }, 150);
         });
         sync();
-        dispose = () => { clearTimeout(t); sub.dispose(); wbRef.current = null; univer.dispose(); };
+        // Univer 는 안에 React 루트를 따로 가짐. 탭 전환 중(렌더 도중)에 바로 내리면 React 경고가 나서 한 박자 미룸
+        dispose = () => { clearTimeout(t); sub.dispose(); wbRef.current = null; setTimeout(() => univer.dispose()); };
       } catch (e) {
         if (!dead) setErr(`시트를 불러오지 못했습니다: ${(e as Error).message}`);
       }
     })();
     return () => { dead = true; dispose(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [kind]);
+
+  function pickKind(k: Kind) {
+    setKind(k);
+    try { localStorage.setItem(LS_KIND, k); } catch { /* 저장 실패는 무시 */ }
+  }
+  function changeDoc(k: DocKind, patch: Partial<DocCfg>) {
+    setDocCfg((all) => {
+      const next = { ...all, [k]: { ...all[k], ...patch } };
+      localStorage.setItem(LS_DOC, JSON.stringify(next));
+      return next;
+    });
+  }
+  const render = (r: AwardRow) => (!kind || kind === 'award' ? certHTML(r, cfg) : docHTML(kind, r, docCfg[kind]));
+  const kindLabel = KINDS.find(([k]) => k === kind)?.[1] ?? '상장';
 
   function changeCfg(patch: Partial<AwardCfg>) {
     setCfg((c) => {
@@ -148,20 +179,27 @@ export default function AwardsPage() {
     wbRef.current?.getActiveSheet().getRange(1, 0, MAX_ROWS - 1, COLS.length).clear();
   }
 
-  const preview = useMemo(() => (rows[cur] ? certHTML(rows[cur], cfg) : null), [rows, cur, cfg]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const preview = useMemo(() => (rows[cur] ? render(rows[cur]) : null), [rows, cur, cfg, docCfg, kind]);
   function setOffset(x: string, y: string) {
     setOff([x, y]);
     try { localStorage.setItem(LS_OFF, JSON.stringify([x, y])); } catch { /* 저장 실패는 무시 */ }
   }
 
-  const printHtml = useMemo(() => (printing ?? []).map((r) => certHTML(r, cfg)).join(''), [printing, cfg]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const printHtml = useMemo(() => (printing ?? []).map(render).join(''), [printing, cfg, docCfg, kind]);
 
   return (
     <div>
-      <PageHeader title="상장 출력" sub="발급대장 행을 복사해 시트 A2 칸에 붙여넣기 (Ctrl+V) → 행을 누르면 오른쪽에 미리보기 → 인쇄. 시트에서 Ctrl+C 하면 발급대장에 그대로 붙여넣을 수 있음." />
+      <PageHeader title="상장, 증서 출력" sub="발급대장 행을 복사해 시트 A2 칸에 붙여넣기 (Ctrl+V) → 행을 누르면 오른쪽에 미리보기 → 인쇄. 시트에서 Ctrl+C 하면 발급대장에 그대로 붙여넣을 수 있음." />
+      <div className="awd-tabs" role="tablist" aria-label="증서 종류">
+        {KINDS.map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={kind === k} className={`btn btn-sm${kind === k ? ' btn-on' : ''}`} onClick={() => pickKind(k)}>{label}</button>
+        ))}
+      </div>
       <div className="awd">
         <div className="card awd-sheet">
-          {err ? <p className="awd-empty" role="alert">{err}</p> : <div ref={sheetEl} />}
+          {err ? <p className="awd-empty" role="alert">{err}</p> : <div key={kind ?? ''} ref={sheetEl} />}
         </div>
 
         <aside className="card awd-panel">
@@ -177,9 +215,9 @@ export default function AwardsPage() {
               <label>세로<span><input type="number" step="0.5" inputMode="decimal" value={off[1]} onChange={(e) => setOffset(off[0], e.target.value)} /><i>mm</i></span></label>
             </div>
             <p className="awd-cap">프린터가 한쪽으로 치우쳐 찍으면 보정. 오른쪽으로 1mm 밀려 나오면 가로 -1, 아래로 밀리면 세로 -값</p>
-            <p className="awd-cap awd-warn">
+            {kind === 'award' ? <p className="awd-cap awd-warn">
               원본과 똑같이 인쇄하려면 <b>한글(한컴오피스)이 설치된 PC</b>에서 인쇄 (HY궁서, HY해서, 함초롬바탕 글꼴 필요). 없으면 궁서체로 대신 나와 모양과 위치가 조금 달라짐. 글꼴을 막 설치했다면 크롬을 완전히 껐다 켜기.
-            </p>
+            </p> : <p className="awd-cap">{kindLabel}는 윈도우 기본 궁서 글꼴로 인쇄. 서식은 창업캠프 계획(안) 서식 초안 기준</p>}
           </section>
 
           <section>
@@ -193,6 +231,21 @@ export default function AwardsPage() {
               : <p className="awd-empty">시트가 비어 있습니다.<br />발급대장에서 행을 복사해<br />A2 칸에 붙여넣으세요.</p>}
           </section>
 
+          {kind && kind !== 'award' ? (
+          <section>
+            <h2 className="card-title">{kindLabel} 문구 (행사마다 한 번)</h2>
+            <div className="awd-set">
+              {kind !== 'appoint' ? <>
+                <label className="awd-radio"><input type="radio" name="doc-mode" checked={docCfg[kind].mode === 'team'} onChange={() => changeDoc(kind, { mode: 'team' })} /> 팀 단위 (이름 칸 = 팀명, 소속 칸 = 팀원 &quot;성명(학과)&quot;를 쉼표로)</label>
+                <label className="awd-radio"><input type="radio" name="doc-mode" checked={docCfg[kind].mode === 'person'} onChange={() => changeDoc(kind, { mode: 'person' })} /> 개인 단위 (이름 칸 = 성명, 소속 칸 = 소속)</label>
+              </> : <p className="awd-cap" style={{ marginTop: 0 }}>시트: 성명, 소속, 직책 칸을 채움</p>}
+              <label>{DOC_META[kind].periodLabel} <input type="text" value={docCfg[kind].period} onChange={(e) => changeDoc(kind, { period: e.target.value })} /></label>
+              <label>본문 <small>{'{행사명} {구분} {이름}'} 은 해당 칸 값으로 바뀜</small>
+                <textarea value={docCfg[kind].body} onChange={(e) => changeDoc(kind, { body: e.target.value })} /></label>
+              <label>수여자 <input type="text" value={docCfg[kind].org} onChange={(e) => changeDoc(kind, { org: e.target.value })} /></label>
+            </div>
+          </section>
+          ) : (
           <section>
             <h2 className="card-title">상장 문구 (행사마다 한 번)</h2>
             <div className="awd-set">
@@ -206,6 +259,7 @@ export default function AwardsPage() {
               <label>수여자 성명 <input type="text" value={cfg.signer} onChange={(e) => changeCfg({ signer: e.target.value })} /></label>
             </div>
           </section>
+          )}
 
           <section>
             <p className="awd-cap" style={{ marginTop: 0 }}>시트 내용은 이 브라우저에 자동 저장됨.</p>
