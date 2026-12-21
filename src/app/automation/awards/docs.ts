@@ -42,17 +42,51 @@ export const members = (s: unknown) => {
   return out.join('\n');
 };
 
+// ── 한글 자간: 글자 모양은 그대로, 글자마다 제 폭의 k 만큼 간격을 더하거나 뺌 (원본 PDF 글자 폭을 재서 확인, 장평 아님) ──
+// 브라우저 글꼴 폭은 캔버스로 잼. 공백은 한글에서 0.5글자
+const GS = 'Gungsuh, 궁서, serif', DOTUM = '"HCR Dotum", 함초롬돋움, "Malgun Gothic", sans-serif';
+const widths = new Map<string, number>();
+let ctx: CanvasRenderingContext2D | null | undefined;
+// 궁서는 작은 크기에서 힌팅으로 숫자 폭이 좁아짐. 실제 크기 폭과 원래 폭(100px)을 둘 다 써서 원본 간격에 맞춤
+function width(font: string, ch: string, px: number) {
+  const key = `${px}|${font}|${ch}`;
+  let v = widths.get(key);
+  if (v == null) {
+    ctx ??= typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+    if (!ctx) return 1;
+    ctx.font = `${px}px ${font}`;
+    v = ctx.measureText(ch).width / px;
+    widths.set(key, v);
+  }
+  return v;
+}
+// pt: 글자 크기. center: 가운데 정렬 줄은 한글처럼 마지막 글자 뒤 간격을 빼서 가운데를 맞춤
+export function sp(t: unknown, k: number, pt: number, { font = GS, center = false } = {}) {
+  const chars = [...String(t ?? '')];
+  return chars.map((ch, i) => {
+    if (ch === '\n') return '\n';
+    const w = width(font, ch, Math.round(pt * 4 / 3)); // 실제로 그려지는 폭
+    const goal = (ch === ' ' ? .5 : width(font, ch, 100)) * (1 + k); // 한글 원본 간격 = 힌팅 없는 폭 x (1 + 자간)
+    const ls = center && i === chars.length - 1 ? 0 : goal - w;
+    // 브라우저 궁서의 '-' 는 원본보다 길게 그려져 원본 잉크 폭(0.75배)에 맞춤
+    // 크롬은 양쪽정렬 때 「」 옆에도 간격을 벌림(한글은 공백만) → inline-block 으로 묶어서 막음 (cert.ts .br 와 같은 이유)
+    const st = ch === '-' && font === GS ? 'display:inline-block;transform:scaleX(.75);' : '「」『』'.includes(ch) ? 'display:inline-block;text-indent:0;' : '';
+    return `<span style="${st}letter-spacing:${+ls.toFixed(4)}em">${esc(ch)}</span>`;
+  }).join('');
+}
+
 export function docHTML(kind: DocKind, r: AwardRow, cfg: DocCfg) {
   const meta = DOC_META[kind];
   const lines: [string, string][] = kind === 'appoint'
     ? [['소속', r.소속], ['직책', r.학번], ['성명', r.이름]]
     : cfg.mode === 'team' ? [['팀명', r.이름], ['팀원', members(r.소속)]] : [['성명', r.이름], ['소속', r.소속]];
   const body = cfg.body.replace(/\{(\S+?)\}/g, (all, k: string) => (k in r ? r[k as keyof AwardRow] as string : all));
-  const kv = ([k, v]: [string, string]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`;
-  return `<div class="awd-cert doc ${kind}"><div class="d-no">제${esc(r.일련번호)}호</div><div class="d-title">${esc(meta.title)}</div>
-    <dl class="d-info">${lines.map(kv).join('')}<dt class="d-gap">${esc(meta.periodLabel)}</dt><dd class="d-gap">${esc(cfg.period)}</dd></dl>
-    <div class="d-tail"><div class="d-body">${esc(body.trim())}</div>
-    <div class="d-date">${esc(fmtDate(r.발급일).replace(/년 /, '년  ').replace(/월 /, '월  '))}</div><div class="d-org">${esc(cfg.org)}</div></div></div>`;
+  // 원본 자간(%): 번호, 항목 줄 -15, 제목 +20, 본문 -17, 날짜 0, 수여자 -9
+  const kv = ([k, v]: [string, string], cls = '') => `<dt${cls}>${sp(k, -.15, 18, { font: DOTUM })}</dt><dd${cls}>${sp(v, -.15, 18)}</dd>`;
+  return `<div class="awd-cert doc ${kind}"><div class="d-no">${sp(`제${r.일련번호}호`, -.15, 15)}</div><div class="d-title">${sp(meta.title, .2, 48, { center: true })}</div>
+    <dl class="d-info">${lines.map((l) => kv(l)).join('')}${kv([meta.periodLabel, cfg.period], ' class="d-gap"')}</dl>
+    <div class="d-tail"><div class="d-body">${sp(body.trim(), -.17, 24)}</div>
+    <div class="d-date">${sp(fmtDate(r.발급일).replace(/년 /, '년  ').replace(/월 /, '월  '), 0, 20, { center: true })}</div><div class="d-org">${sp(cfg.org, -.09, 29, { center: true })}</div></div></div>`;
 }
 
 console.assert(members('가(a), 나(b), 다(c)') === '가(a), 나(b)\n다(c)', 'members');
