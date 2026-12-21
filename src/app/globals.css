@@ -2569,23 +2569,22 @@ a.dash-list-row:hover::after { opacity: 1; transform: translate(0, -50%); }
 /* ── 이수증, 장학증서, 위촉장 (docs.ts): 창업캠프 계획(안) [서식5~7] 한글 PDF에서 잰 위치(mm).
    초안 서식이라 상장처럼 글자 단위 보정은 하지 않음. 팀원 줄 수, 본문 줄 수에 따라 아래가 밀려 내려감 ── */
 .awd-tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; }
-.awd-cert.doc { font-family: "Gungsuh", "궁서", serif; }
-.awd-cert.doc * { word-spacing: .167em; }  /* 한글 공백 0.5글자, 브라우저 궁서는 0.333. em 이 줄마다 제 글자 크기로 계산되게 자식마다 둠 */
-/* 장평(글자 폭 비율)은 한글 PDF 글자 간격으로 잼: 번호, 팀명~교육기간 줄 85%, 제목 120%, 본문 83%, 날짜 100%, 수여자 91% */
-.awd-cert.doc .d-no { position: absolute; top: 31.2mm; left: 30mm; font-size: 15pt; white-space: pre; transform: scaleX(.85); transform-origin: 0 0; }
-.awd-cert.doc .d-title { position: absolute; top: 52.5mm; left: 0; right: 0; text-align: center; font-size: 48pt; white-space: pre; transform: scaleX(1.2); }
-.awd-cert.doc .d-info { position: absolute; top: 91.2mm; left: 30mm; width: calc(154.1mm / .85); margin: 0; transform: scaleX(.85); transform-origin: 0 0;
-                        display: grid; grid-template-columns: calc(31.6mm / .85) 1fr; row-gap: 1mm; font-size: 18pt; line-height: 7.6mm; }
-.awd-cert.doc .d-info dt { font-family: "HCR Dotum", "함초롬돋움", "Malgun Gothic", sans-serif; }
+.awd-cert.doc { font-family: "Gungsuh", "궁서", serif;  /* 자간, 공백 폭은 docs.ts sp() 가 글자마다 넣음 */
+                text-autospace: no-autospace; text-spacing-trim: space-all; }  /* 크롬이 「 와 숫자, 영문 사이에 넣는 간격을 끔 (한글 원본에는 없음) */
+.awd-cert.doc .d-no { position: absolute; top: 31.2mm; left: 30mm; font-size: 15pt; white-space: pre; }
+.awd-cert.doc .d-title { position: absolute; top: 52.5mm; left: 0; right: 0; text-align: center; font-size: 48pt; white-space: pre; }
+.awd-cert.doc .d-info { position: absolute; top: 91.2mm; left: 30mm; right: 25.9mm; margin: 0;
+                        display: grid; grid-template-columns: 31.6mm 1fr; row-gap: 1mm; font-size: 18pt; line-height: 7.6mm; }
+.awd-cert.doc .d-info dt { font-family: "HCR Dotum", "함초롬돋움", "Malgun Gothic", sans-serif; }  /* docs.ts DOTUM 과 같게 */
 .awd-cert.doc .d-info dd { margin: 0; min-width: 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
 .awd-cert.doc .d-info .d-gap { margin-top: 8mm; }
-.awd-cert.doc .d-tail { position: absolute; top: 149mm; left: 30mm; right: 25.9mm; }
+.awd-cert.doc .d-tail { position: absolute; top: 149mm; left: 29.7mm; right: 25.9mm; }
 .awd-cert.doc .d-body { font-size: 24pt; line-height: 16.1mm;  /* 원본 줄 간격 */
-                        width: calc(154.1mm / .83); transform: scaleX(.83); transform-origin: 0 0;
-                        text-indent: 1em; text-align: justify; word-break: keep-all; white-space: pre-wrap; }
+                        margin-right: .415em;  /* 한글은 줄 끝 공백까지 양쪽정렬 폭에 넣음 → 그만큼 오른쪽을 비움 */
+                        text-indent: calc(.83em + .3mm);  /* 원본: 앞 공백 2칸 (첫 줄만 30mm 에서 시작) */ text-align: justify; word-break: keep-all; white-space: pre-wrap; }
 /* 날짜, 수여자: 원본은 쪽 가운데(104.7mm)에 맞춤. 세로 간격은 서식마다 원본 값 */
 .awd-cert.doc .d-date { margin-top: 21.4mm; position: relative; left: -2.35mm; text-align: center; font-size: 20pt; white-space: pre; }
-.awd-cert.doc .d-org { margin-top: 23.3mm; position: relative; left: -2.35mm; text-align: center; font-size: 29pt; white-space: pre; transform: scaleX(.91); }
+.awd-cert.doc .d-org { margin-top: 23.3mm; position: relative; left: -2.35mm; text-align: center; font-size: 29pt; white-space: pre; }
 .awd-cert.doc.completion .d-org { margin-top: 30.1mm; }
 .awd-cert.doc.scholarship .d-date { margin-top: 6.2mm; }
 
