@@ -19,7 +19,7 @@ type ExternalLink = { href: string; label: string; hint?: string };
 // 중요한 순서(2026-11-26 요청): 운영 관리 도구 -> 학생 대상 공개 서비스 -> 사업 관리 도구 -> 내부 참고 자료.
 // 코드플레이스, 서버관리시스템, AIPMS 는 대시보드 ICEx 구역에 있어 뺐다(2026-11-27 요청)
 const FAMILY: ExternalLink[] = [
-  { href: 'https://coordinator.bawicloud.com/invite#token=bwb_i_fee9481f19124640ad6d7016cd90790a_AMTIXnlE-bg3XfHwViCndtxX42GOgRvFCXMLvEUYpYI', label: '바위베이스 관리자' },
+  { href: 'https://coordinator.bawicloud.com/w/fee9481f-1912-4640-ad6d-7016cd90790a/5f4b4e5d-f253-460d-98a7-ff7b00ca0bc2/home', label: '바위베이스 관리자' },
   { href: 'https://pnu-pcc.vercel.app/cse-trends', label: '코딩역량센터' },
   { href: 'https://arise-ai.pusan.ac.kr/', label: 'Arise PNU' },
   { href: 'https://pnu-emp.vercel.app', label: '정컴 취업현황' },
