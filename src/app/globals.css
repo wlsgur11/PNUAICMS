@@ -2463,10 +2463,14 @@ a.dash-list-row:hover::after { opacity: 1; transform: translate(0, -50%); }
 .stk-sheet { position: relative; flex: none; width: 210mm; height: 297mm; margin-bottom: 28px; background: #fff; overflow: hidden; zoom: var(--z); box-shadow: 0 2px 10px rgba(28, 27, 25, .14), 0 1px 2px rgba(28, 27, 25, .16); }
 .stk-label { position: absolute; width: 99.1mm; height: 33.9mm; padding: 3mm 2.5mm; outline: .2mm dashed #aaa; outline-offset: -.1mm; }
 .stk-label.alt { background: #e6effa; }
-.stk-label table { width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse; border: .5mm solid #000; font-family: GulimChe, Gulim, 'Malgun Gothic', sans-serif; font-size: 2.9mm; line-height: 1; -webkit-text-stroke: .1mm #000; color: #000; }
-.stk-label th, .stk-label td { border: .25mm solid #000; padding: 0 1mm; white-space: nowrap; overflow: hidden; }
+.stk-label table { width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse; border: .7mm solid #000; font-family: GulimChe, Gulim, 'Malgun Gothic', sans-serif; font-size: 2.7mm; line-height: 1; -webkit-text-stroke: .16mm #000; color: #000; }
+.stk-label th, .stk-label td { border: .25mm solid #000; padding: 0 .7mm; white-space: nowrap; overflow: hidden; }
 .stk-label th { font-weight: 400; text-align: justify; text-align-last: justify; }
 .stk-label td { text-overflow: ellipsis; }
+.stk-label .f24 td:nth-child(4) { text-align: right; }
+/* 한 줄에 안 들어가는 칸만 작은 글씨 두 줄 */
+.stk-label tr { height: 25%; }
+.stk-label .two { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 2.4mm; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; }
 /* 용지 위 여백(라벨 시작 12.9mm 위)에 찍는 학과 이름과 줄 번호. 가장자리 4mm 정도는 피하고 두 줄까지 */
 .stk-head { position: absolute; width: 200.7mm; display: flex; align-items: flex-start; justify-content: space-between; gap: 4mm; font: 700 3mm/1.2 'Malgun Gothic', sans-serif; color: #000; white-space: nowrap; }
 .stk-head span:first-child { white-space: normal; max-height: 7.2mm; overflow: hidden; }
