@@ -10,16 +10,16 @@ import PageHeader from '@/components/PageHeader';
  */
 
 type Item = {
-  floor: number; room: string; num: string; no: string; price: string; date: string; reg: string;
+  floor: number; room: string; num: string; price: string; date: string; reg: string;
   name: string; spec: string; life: string; bldg: string; dept: string; loc: string;
 };
 
 // 스티커 칸 : 엑셀 머리글(공백 무시, 앞부분 일치)
 const COLS: Record<string, string[]> = {
   num: ['자산관리번호'], price: ['단가', '금액'], date: ['취득일자'], dept: ['운영부서'],
-  name: ['분류명', '물품명'], spec: ['규격'], bldg: ['건물명'], room: ['호실정보'], reg: ['등록일자'], model: ['모델명'], id: ['식별번호'], life: ['내용연수'],
+  name: ['분류명', '물품명'], spec: ['규격'], bldg: ['건물명'], room: ['호실정보'], reg: ['등록일자'], model: ['모델명'], life: ['내용연수'],
 };
-const OPTIONAL = ['reg', 'model', 'id', 'life'];
+const OPTIONAL = ['reg', 'model', 'life'];
 // 취득일자가 이 날짜부터면 본부의 새 양식. 확인한 실물은 2024-10-08(옛 양식)과 2025-11-27(새 양식) 둘뿐이라 정확한 경계는 아님
 const NEW_FORM = '2025-01-01';
 const SHEET_PX = 794; // 210mm
@@ -58,12 +58,12 @@ async function load(buf: ArrayBuffer): Promise<Item[]> {
     const fl = t('room').match(/(지상|지하)\s*(\d+)층/), room = t('room').replace(/^(지상|지하)\s*\d+층\s*/, '');
     return {
       floor: fl ? (fl[1] === '지하' ? -fl[2] : +fl[2]) : 999, room,
-      // 본부 번호는 KKR-PA-식별번호-일련번호. 일련번호는 대장에 없어 비워 두고, 자산관리번호는 본부 코드처럼 하단 맨 앞에 찍음
-      num: t('num'), no: t('id') ? `KKR-PA-${t('id')}-` : t('num'), price: money(v('price')), date: ymd(v('date')), reg: ymd(v('reg')),
+      // 본부 스티커가 오기 전 임시용이라 번호 칸은 대장과 바로 대조되는 자산관리번호(본부 KKR-PA 번호의 일련번호는 대장에 없음)
+      num: t('num'), price: money(v('price')), date: ymd(v('date')), reg: ymd(v('reg')),
       name: t('name'), spec: (t('spec') || t('model')).replace(/국문\s*규격서\s*참[조고]/, (m) => t('model') || m), // 규격이 비었거나 "국문규격서 참조(참고)"면 모델명
       bldg: t('bldg'), dept: t('dept'), life: t('life'),
-      // 본부 형식: 코드/학과/건물명 지상 4층 410 실이름
-      loc: [t('id') && t('num'), t('dept'), [t('bldg'), t('room')].filter(Boolean).join(' ')].filter(Boolean).join('/'),
+      // 본부 형식: 학과/건물명 지상 4층 410 실이름
+      loc: [t('dept'), [t('bldg'), t('room')].filter(Boolean).join(' ')].filter(Boolean).join('/'),
     };
   });
   if (!items.length) throw Error('자산관리번호가 채워진 행 없음.');
@@ -73,14 +73,14 @@ async function load(buf: ArrayBuffer): Promise<Item[]> {
 const tr = (a: string, b: string, c: string, d: string) => `<tr><th>${a}</th><td>${esc(b)}</td><th>${c}</th><td>${esc(d)}</td></tr>`;
 // 본부 스티커(2024년까지 양식)와 같은 칸 구성
 const form24 = (it: Item) => '<table class="f24"><colgroup><col style="width:13.5mm"><col><col style="width:21.6mm"><col style="width:20mm"></colgroup>'
-  + tr('관리번호', it.no, '취득(납품)단가', it.price) + tr('품 명', it.name, '취득(납품)일자', it.date)
+  + tr('관리번호', it.num, '취득(납품)단가', it.price) + tr('품 명', it.name, '취득(납품)일자', it.date)
   + `<tr><th>규 격 명</th><td colspan="3">${esc(it.spec)}</td></tr><tr><td colspan="4">${esc(it.loc)}</td></tr></table>`;
 // 본부 스티커(2025년부터 양식). 품목은 규격 맨 앞이 품명과 겹치면 뺀 것이고, 층 앞의 "지상"은 안 찍음
 const form25 = (it: Item) => {
   const c = it.spec.indexOf(','), item = c > 0 && it.name.startsWith(it.spec.slice(0, c)) ? it.spec.slice(c + 1).trim() : it.spec;
   const row = (a: string, b: string, c: string, d: string) => `<tr><th>${a}</th><td>${esc(b)}</td><th>${c}</th><td colspan="2">${esc(d)}</td></tr>`;
   return '<table><colgroup><col style="width:12.3mm"><col><col style="width:12.6mm"><col style="width:12.6mm"><col style="width:7.4mm"></colgroup>'
-    + row('번 호', it.no, '취득단가', it.price) + row('품 명', it.name, '취득일자', it.date)
+    + row('번 호', it.num, '취득단가', it.price) + row('품 명', it.name, '취득일자', it.date)
     + `<tr><th>품 목</th><td colspan="2">${esc(item)}</td><th>내용연수</th><td>${esc(it.life && it.life + '년')}</td></tr>`
     + `<tr><td colspan="5">${esc(it.loc.replace(/지상 (?=\d+층)/, ''))}</td></tr></table>`;
 };
@@ -145,7 +145,8 @@ export default function AssetStickersPage() {
   const [oy, setOy] = useState('0');
   const [outline, setOutline] = useState(false);
   const [drag, setDrag] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  const [fit, setFit] = useState(1);
+  const [scale, setScale] = useState(0); // 미리보기 배율, 0이면 폭에 맞춤
   const previewRef = useRef<HTMLDivElement>(null);
 
   // 위치 보정값은 이 브라우저에 저장
@@ -157,11 +158,11 @@ export default function AssetStickersPage() {
     try { localStorage.setItem('sticker-offset', JSON.stringify([x, y])); } catch { }
   };
 
-  // 미리보기 축소: 미리보기 칸 폭에 A4 폭을 맞춤(인쇄에는 영향 없음)
+  // 미리보기 맞춤 배율: 미리보기 칸 폭에 A4 폭을 맞춤(인쇄에는 영향 없음)
   useEffect(() => {
     const el = previewRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setZoom(Math.min(1, Math.max(0.3, (e.contentRect.width - 8) / SHEET_PX))));
+    const ro = new ResizeObserver(([e]) => setFit(Math.min(1, Math.max(0.3, (e.contentRect.width - 8) / SHEET_PX))));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -295,7 +296,7 @@ export default function AssetStickersPage() {
           </section>
         </aside>
 
-        <div className="stk-preview" ref={previewRef} style={{ ['--z' as string]: zoom }}>
+        <div className="stk-preview" ref={previewRef} style={{ ['--z' as string]: scale || fit }}>
           {!items.length ? (
             <label className="stk-drop" htmlFor="stk-file">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M14 3H6v18h12V7z" /><path d="M14 3v4h4" /><path d="M12 10v7M9 14l3 3 3-3" /></svg>
@@ -309,8 +310,18 @@ export default function AssetStickersPage() {
               <p>{basis === 'date' ? '취득일자' : '등록일자'} 기준 {from || '처음'}부터 {to || '끝'}까지, 건물 {bldgText}. 기간이나 건물 확인.</p>
             </div>
           ) : (
-            // 스티커 내용은 esc 로 이스케이프한 문자열
-            <div className={`stk-pages${outline ? ' outline' : ''}`} dangerouslySetInnerHTML={{ __html: sheets.html }} />
+            <>
+              <div className="stk-zoom" role="group" aria-label="미리보기 배율">
+                {[0, 1, 1.5, 2].map((z) => (
+                  <button key={z} type="button" className={`btn btn-sm${scale === z ? ' btn-on' : ''}`} aria-pressed={scale === z}
+                    onClick={() => setScale(z)}>{z ? `${z * 100}%` : '폭 맞춤'}</button>
+                ))}
+              </div>
+              <div className="stk-scroll">
+                {/* 스티커 내용은 esc 로 이스케이프한 문자열 */}
+                <div className={`stk-pages${outline ? ' outline' : ''}`} dangerouslySetInnerHTML={{ __html: sheets.html }} />
+              </div>
+            </>
           )}
         </div>
       </div>
