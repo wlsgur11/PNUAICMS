@@ -1,25 +1,27 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PageHeader from '@/components/PageHeader';
 
 /*
  * 자산관리대장 엑셀 → 폼텍 LS-3107 스티커 인쇄.
- * 바탕화면 "자산 스티커 인쇄 v0.5.html" 을 옮긴 것. 엑셀은 브라우저 안에서만 읽고 서버로 보내지 않는다.
+ * 바탕화면 "자산 스티커 인쇄 v0.11.html" 을 옮긴 것. 엑셀은 브라우저 안에서만 읽고 서버로 보내지 않는다.
  * 폼텍 LS-3107: A4, 99.1 x 33.9mm, 2열 x 8행, 위 12.9mm, 왼쪽 4.65mm, 가로 간격 101.6mm
  */
 
 type Item = {
-  floor: number; room: string; num: string; price: string; date: string; reg: string;
+  floor: number; room: string; num: string; no: string; price: string; date: string; reg: string;
   name: string; spec: string; life: string; bldg: string; dept: string; loc: string;
 };
 
 // 스티커 칸 : 엑셀 머리글(공백 무시, 앞부분 일치)
 const COLS: Record<string, string[]> = {
-  num: ['자산관리번호'], price: ['금액', '단가'], date: ['취득일자'], dept: ['운영부서'],
-  name: ['물품명'], spec: ['규격'], bldg: ['건물명'], room: ['호실정보'], life: ['내용연수'], reg: ['등록일자'], model: ['모델명'],
+  num: ['자산관리번호'], price: ['단가', '금액'], date: ['취득일자'], dept: ['운영부서'],
+  name: ['분류명', '물품명'], spec: ['규격'], bldg: ['건물명'], room: ['호실정보'], reg: ['등록일자'], model: ['모델명'], id: ['식별번호'], life: ['내용연수'],
 };
-const OPTIONAL = ['life', 'reg', 'model'];
+const OPTIONAL = ['reg', 'model', 'id', 'life'];
+// 취득일자가 이 날짜부터면 본부의 새 양식. 확인한 실물은 2024-10-08(옛 양식)과 2025-11-27(새 양식) 둘뿐이라 정확한 경계는 아님
+const NEW_FORM = '2025-01-01';
 const SHEET_PX = 794; // 210mm
 
 const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -33,11 +35,6 @@ const ymd = (x: unknown) => {
   if (x instanceof Date) return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
   const m = String(x).trim().match(/^(\d{4})[-./]?(\d{2})[-./]?(\d{2})/);
   return m ? `${m[1]}-${m[2]}-${m[3]}` : String(x).trim();
-};
-// "데스크톱컴퓨터, 테트라, T-DT594..." 에서 첫 항목(분류) 빼기
-const specOf = (s: unknown) => {
-  const p = String(s).split(',').map((t) => t.trim()).filter(Boolean);
-  return (p.length > 1 ? p.slice(1) : p).join(', ');
 };
 const ko = (a: string, b: string) => a.localeCompare(b, 'ko', { numeric: true });
 
@@ -58,14 +55,15 @@ async function load(buf: ArrayBuffer): Promise<Item[]> {
   const items = rows.slice(h + 1).filter((r) => String(r[idx.num]).trim()).map((r) => {
     const v = (k: string) => (idx[k] < 0 ? '' : r[idx[k]]);
     const t = (k: string) => String(v(k)).trim();
-    const life = t('life'), room = t('room'), fl = room.match(/(지상|지하)\s*(\d+)층/);
+    const fl = t('room').match(/(지상|지하)\s*(\d+)층/), room = t('room').replace(/^(지상|지하)\s*\d+층\s*/, '');
     return {
-      floor: fl ? (fl[1] === '지하' ? -fl[2] : +fl[2]) : 999, room: room.replace(/^(지상|지하)\s*\d+층\s*/, ''),
-      num: t('num'), price: money(v('price')), date: ymd(v('date')), reg: ymd(v('reg')),
-      name: t('name'),
-      spec: (specOf(v('spec')) || t('model')).replace(/국문\s*규격서\s*참조/, m => t('model') || m), // 규격이 비었거나 "국문규격서 참조"면 모델명
-      life: life ? life + '년' : '', bldg: t('bldg'), dept: t('dept'),
-      loc: [t('dept'), [t('bldg'), t('room').replace(/^지상\s*/, '')].filter(Boolean).join(' ')].filter(Boolean).join('/'),
+      floor: fl ? (fl[1] === '지하' ? -fl[2] : +fl[2]) : 999, room,
+      // 본부 번호는 KKR-PA-식별번호-일련번호. 일련번호는 대장에 없어 비워 두고, 자산관리번호는 본부 코드처럼 하단 맨 앞에 찍음
+      num: t('num'), no: t('id') ? `KKR-PA-${t('id')}-` : t('num'), price: money(v('price')), date: ymd(v('date')), reg: ymd(v('reg')),
+      name: t('name'), spec: (t('spec') || t('model')).replace(/국문\s*규격서\s*참[조고]/, (m) => t('model') || m), // 규격이 비었거나 "국문규격서 참조(참고)"면 모델명
+      bldg: t('bldg'), dept: t('dept'), life: t('life'),
+      // 본부 형식: 코드/학과/건물명 지상 4층 410 실이름
+      loc: [t('id') && t('num'), t('dept'), [t('bldg'), t('room')].filter(Boolean).join(' ')].filter(Boolean).join('/'),
     };
   });
   if (!items.length) throw Error('자산관리번호가 채워진 행 없음.');
@@ -73,9 +71,20 @@ async function load(buf: ArrayBuffer): Promise<Item[]> {
 }
 
 const tr = (a: string, b: string, c: string, d: string) => `<tr><th>${a}</th><td>${esc(b)}</td><th>${c}</th><td>${esc(d)}</td></tr>`;
-const label = (it: Item) => '<table><colgroup><col style="width:12mm"><col><col style="width:14mm"><col style="width:21mm"></colgroup>'
-  + tr('번 호', it.num, '취득단가', it.price) + tr('품 명', it.name, '취득일자', it.date)
-  + tr('품 목', it.spec, '내용연수', it.life) + `<tr><td colspan="4">${esc(it.loc)}</td></tr></table>`;
+// 본부 스티커(2024년까지 양식)와 같은 칸 구성
+const form24 = (it: Item) => '<table class="f24"><colgroup><col style="width:13.5mm"><col><col style="width:21.6mm"><col style="width:20mm"></colgroup>'
+  + tr('관리번호', it.no, '취득(납품)단가', it.price) + tr('품 명', it.name, '취득(납품)일자', it.date)
+  + `<tr><th>규 격 명</th><td colspan="3">${esc(it.spec)}</td></tr><tr><td colspan="4">${esc(it.loc)}</td></tr></table>`;
+// 본부 스티커(2025년부터 양식). 품목은 규격 맨 앞이 품명과 겹치면 뺀 것이고, 층 앞의 "지상"은 안 찍음
+const form25 = (it: Item) => {
+  const c = it.spec.indexOf(','), item = c > 0 && it.name.startsWith(it.spec.slice(0, c)) ? it.spec.slice(c + 1).trim() : it.spec;
+  const row = (a: string, b: string, c: string, d: string) => `<tr><th>${a}</th><td>${esc(b)}</td><th>${c}</th><td colspan="2">${esc(d)}</td></tr>`;
+  return '<table><colgroup><col style="width:12.3mm"><col><col style="width:12.6mm"><col style="width:12.6mm"><col style="width:7.4mm"></colgroup>'
+    + row('번 호', it.no, '취득단가', it.price) + row('품 명', it.name, '취득일자', it.date)
+    + `<tr><th>품 목</th><td colspan="2">${esc(item)}</td><th>내용연수</th><td>${esc(it.life && it.life + '년')}</td></tr>`
+    + `<tr><td colspan="5">${esc(it.loc.replace(/지상 (?=\d+층)/, ''))}</td></tr></table>`;
+};
+const label = (it: Item) => (it.date >= NEW_FORM ? form25(it) : form24(it));
 
 type Split = 'row' | 'page' | 'none';
 
@@ -196,6 +205,11 @@ export default function AssetStickersPage() {
     || (place && (ko(a.bldg, b.bldg) || a.floor - b.floor || ko(a.room, b.room)))
     || ko(a.date, b.date) || ko(a.num, b.num)), [picked, place]);
   const sheets = useMemo(() => (list.length ? layout(list, start, split, +ox || 0, +oy || 0) : null), [list, start, split, ox, oy]);
+  // 한 줄에 안 들어가는 칸만 작은 글씨 두 줄로
+  useLayoutEffect(() => {
+    for (const td of previewRef.current?.querySelectorAll<HTMLElement>('.stk-label td') ?? [])
+      if (td.scrollWidth > td.clientWidth) td.innerHTML = `<div class="two">${td.innerHTML}</div>`;
+  }, [sheets]);
 
   const toggleBldg = (v: string, on: boolean) => setChosen((cur) => {
     if (v === '*') return new Set();
@@ -287,7 +301,7 @@ export default function AssetStickersPage() {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M14 3H6v18h12V7z" /><path d="M14 3v4h4" /><path d="M12 10v7M9 14l3 3 3-3" /></svg>
               <strong>자산관리대장 엑셀을 여기에 끌어다 놓기</strong>
               <p>또는 눌러서 파일 선택</p>
-              <p className="muted">필요한 머리글: 자산관리번호, 금액, 취득일자, 운영부서(학과), 물품명, 규격, 건물명, 호실정보</p>
+              <p className="muted">필요한 머리글: 자산관리번호, 단가, 취득일자, 운영부서(학과), 분류명, 규격, 건물명, 호실정보</p>
             </label>
           ) : !sheets ? (
             <div className="stk-drop">
