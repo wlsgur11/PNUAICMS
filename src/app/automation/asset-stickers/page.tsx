@@ -17,9 +17,9 @@ type Item = {
 // 스티커 칸 : 엑셀 머리글(공백 무시, 앞부분 일치)
 const COLS: Record<string, string[]> = {
   num: ['자산관리번호'], price: ['금액', '단가'], date: ['취득일자'], dept: ['운영부서'],
-  name: ['물품명'], spec: ['규격'], bldg: ['건물명'], room: ['호실정보'], life: ['내용연수'], reg: ['등록일자'],
+  name: ['물품명'], spec: ['규격'], bldg: ['건물명'], room: ['호실정보'], life: ['내용연수'], reg: ['등록일자'], model: ['모델명'],
 };
-const OPTIONAL = ['life', 'reg'];
+const OPTIONAL = ['life', 'reg', 'model'];
 const SHEET_PX = 794; // 210mm
 
 const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -62,7 +62,9 @@ async function load(buf: ArrayBuffer): Promise<Item[]> {
     return {
       floor: fl ? (fl[1] === '지하' ? -fl[2] : +fl[2]) : 999, room: room.replace(/^(지상|지하)\s*\d+층\s*/, ''),
       num: t('num'), price: money(v('price')), date: ymd(v('date')), reg: ymd(v('reg')),
-      name: t('name'), spec: specOf(v('spec')), life: life ? life + '년' : '', bldg: t('bldg'), dept: t('dept'),
+      name: t('name'),
+      spec: (specOf(v('spec')) || t('model')).replace(/국문\s*규격서\s*참조/, m => t('model') || m), // 규격이 비었거나 "국문규격서 참조"면 모델명
+      life: life ? life + '년' : '', bldg: t('bldg'), dept: t('dept'),
       loc: [t('dept'), [t('bldg'), t('room').replace(/^지상\s*/, '')].filter(Boolean).join(' ')].filter(Boolean).join('/'),
     };
   });
