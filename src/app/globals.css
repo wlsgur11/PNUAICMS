@@ -791,6 +791,15 @@ a {
   flex: 1;
 }
 
+/* 목록 버튼 묶음. 줄이 넘치면 하나씩 흩어지지 않고 함께 다음 줄 오른쪽으로 간다 */
+.list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+
 /* ── 표 ── */
 .table-wrap {
   background: var(--white);
