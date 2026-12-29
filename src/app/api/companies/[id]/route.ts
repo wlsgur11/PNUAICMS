@@ -8,6 +8,7 @@ import { requireRole } from '@/lib/auth';
 import { ok, fail, handle } from '@/lib/http';
 import { companyUpdateSchema } from '@/lib/validation';
 import { autoLinkRecords, findAliasConflict } from '@/lib/company-autolink';
+import { logChange } from '@/lib/change-log';
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -79,6 +80,7 @@ export async function PUT(req: Request, ctx: Ctx) {
       if (clash) return fail(`별칭 '${clash.alias}' 은(는) 이미 '${clash.owner}' 이(가) 쓰고 있습니다.`, 409);
     }
 
+    const before = await prisma.company.findUnique({ where: { id: params.id } });
     // 낙관적 락: 현재 version 과 일치할 때만 갱신 + version 증가
     const result = await prisma.company.updateMany({
       where: { id: params.id, version },
@@ -91,6 +93,7 @@ export async function PUT(req: Request, ctx: Ctx) {
       return fail('다른 사용자가 먼저 수정했습니다. 새로고침 후 다시 시도하세요.', 409);
     }
     const updated = await prisma.company.findUnique({ where: { id: params.id } });
+    if (updated) await logChange({ scope: 'company', scopeId: params.id, target: 'company', action: 'update', before, after: updated, by: user.email });
     // 별칭을 넣었으면 그 이름으로 남아 있던 미매칭 실적을 바로 끌어온다.
     // 안 하면 저장은 됐는데 화면은 그대로라 "안 먹혔다" 로 보인다
     let linked = 0;
@@ -102,14 +105,16 @@ export async function PUT(req: Request, ctx: Ctx) {
 export async function DELETE(req: Request, ctx: Ctx) {
   const params = await ctx.params;
   return handle(async () => {
-    await requireRole('ADMIN');
+    const user = await requireRole('ADMIN');
     const hard = new URL(req.url).searchParams.get('hard') === '1';
     if (hard) {
-      await prisma.company.delete({ where: { id: params.id } });
+      const gone = await prisma.company.delete({ where: { id: params.id } });
+      await logChange({ scope: 'company', scopeId: params.id, target: 'company', action: 'delete', label: gone.name, by: user.email });
       return ok({ deleted: true });
     }
     // 기본: soft delete (관계 무결성 보존)
-    await prisma.company.update({ where: { id: params.id }, data: { isActive: false, version: { increment: 1 } } });
+    await prisma.company.update({ where: { id: params.id }, data: { isActive: false, updatedBy: user.email, version: { increment: 1 } } });
+    await logChange({ scope: 'company', scopeId: params.id, target: 'company', action: 'deactivate', by: user.email });
     return ok({ deactivated: true });
   });
 }
