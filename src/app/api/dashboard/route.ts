@@ -135,7 +135,7 @@ export async function GET(req: Request) {
     // 모두 이 배열에서 나오므로 findUnique 를 따로 두지 않는다.
     const [allStats, swcuYears] = await Promise.all([
       prisma.yearStat.findMany({ orderBy: { year: 'asc' } }),
-      prisma.swcuYear.findMany({ select: { year: true } }),
+      prisma.swcuYear.findMany({ select: { year: true, updatedAt: true } }),
     ]);
     // 선택 가능한 연도 = 실적 현황판 연도 + SW중심대학 연차
     const years = [...new Set([...allStats, ...swcuYears].map((y) => y.year))].sort((a, b) => b - a);
@@ -152,6 +152,7 @@ export async function GET(req: Request) {
       companyTotal, partnerCompanies, mouTotal, projectTotal, internshipTotal,
       projThis, projPrev, intThis, intPrev,
       projByYear, intByYear, compByYear,
+      projLast, intLast,
     ] = await Promise.all([
       // 연도별 달성 추이를 그리려면 어차피 전 연도가 필요하다. 올해와 전년을 따로
       // 읽던 쿼리 두 개를 하나로 합친다
@@ -169,6 +170,9 @@ export async function GET(req: Request) {
       prisma.project.groupBy({ by: ['year'], where: { year: { not: null } }, _count: { _all: true } }),
       prisma.internship.groupBy({ by: ['year'], where: { year: { not: null } }, _count: { _all: true } }),
       prisma.company.groupBy({ by: ['joinYear'], where: { isActive: true, joinYear: { not: null } }, _count: { _all: true } }),
+      // 지표 설명의 기준일: 실적 엑셀이 마지막으로 반영된 시각
+      prisma.project.aggregate({ _max: { updatedAt: true } }),
+      prisma.internship.aggregate({ _max: { updatedAt: true } }),
     ]);
 
     const indicators = allIndicators.filter((r) => r.year === year);
@@ -295,6 +299,13 @@ export async function GET(req: Request) {
         internTargetCSE: stat?.internTargetCSE ?? null, internTargetDS: stat?.internTargetDS ?? null,
       },
       partnerCompanies,
+      asOf: {
+        yearStat: stat?.updatedAt.toISOString() ?? null,
+        swcu: swcuYears.find((y) => y.year === year)?.updatedAt.toISOString() ?? null,
+        records: [projLast._max.updatedAt, intLast._max.updatedAt]
+          .filter((d): d is Date => d != null)
+          .sort((a, b) => b.getTime() - a.getTime())[0]?.toISOString() ?? null,
+      },
       // 아래 null 필드는 로그인 전과 일반(GENERAL) 전용 기본값. 권한 분기에서 전부 덮어써야 한다
       pipeline: null,
       distribution: null,

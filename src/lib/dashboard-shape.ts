@@ -210,6 +210,8 @@ export type DashboardData = {
   headcount: HeadcountBaseline;
   /** 산학 과제나 인턴십 실적이 한 건이라도 있는 기업 수. 관리 대상 기업 수와 다르다 */
   partnerCompanies: number;
+  /** 지표 설명의 데이터 기준일(값이 마지막으로 들어온 시각, ISO). 들어온 적 없으면 null */
+  asOf: { yearStat: string | null; swcu: string | null; records: string | null };
   pipeline: {
     byStatus: PipelineStage[];
     onHold: number;

@@ -11,7 +11,7 @@ import { clickKeys } from '@/lib/a11y';
 import { listHref } from '@/lib/use-url-filters';
 import { confirmLeave, useLeaveGuard } from '@/lib/use-leave-guard';
 import { ENUMS, gradeLabel } from '@/lib/enums';
-import type { StudentDetail, CounselingItem } from '@/lib/student-shape';
+import { maskEmail, maskPhone, type StudentDetail, type CounselingItem } from '@/lib/student-shape';
 import SurveyAnswers from '@/components/SurveyAnswers';
 import type { Answer } from '@/lib/career-survey';
 
@@ -245,6 +245,7 @@ export default function StudentDetailPage() {
   const { studentNo } = useParams<{ studentNo: string }>();
   const router = useRouter();
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [showContact, setShowContact] = useState(false);
   const { data: s, error, isLoading, mutate: reload } = useSWR<StudentDetail>(`/api/students/${studentNo}`);
   const { data: projectDetail } = useSWR<ProjectDetail>(
     selectedProjectId ? `/api/projects/${selectedProjectId}` : null
@@ -304,8 +305,14 @@ export default function StudentDetailPage() {
             <div className="info-row"><span className="info-label">학과 · 전공</span><span className="info-value">{s.department || '-'} · {s.major || '-'}</span></div>
             <div className="info-row"><span className="info-label">학년 · 학점</span><span className="info-value">{gradeLabel(s.grade)} · {s.gpa ?? '-'}</span></div>
             <div className="info-row"><span className="info-label">진로희망</span><span className="info-value">{s.careerGoal || '-'}</span></div>
-            <div className="info-row"><span className="info-label">연락처</span><span className="info-value">{s.phone || <span className="danger-text">미입력</span>}</span></div>
-            <div className="info-row"><span className="info-label">이메일</span><span className="info-value">{s.email || <span className="danger-text">미입력</span>}</span></div>
+            <div className="info-row"><span className="info-label">연락처</span><span className="info-value">
+              {s.phone ? (showContact ? s.phone : maskPhone(s.phone)) : <span className="danger-text">미입력</span>}
+              {(s.phone || s.email) && (
+                <button type="button" className="text-link" style={{ marginLeft: 10, fontSize: 'calc(13px * var(--fs, 1))' }}
+                  aria-pressed={showContact} onClick={() => setShowContact((v) => !v)}>{showContact ? '가리기' : '보기'}</button>
+              )}
+            </span></div>
+            <div className="info-row"><span className="info-label">이메일</span><span className="info-value">{s.email ? (showContact ? s.email : maskEmail(s.email)) : <span className="danger-text">미입력</span>}</span></div>
             <div className="info-row"><span className="info-label">자격증</span><span className="info-value">{s.certificates.join(', ') || '-'}</span></div>
             <div className="info-row"><span className="info-label">외국어</span><span className="info-value">{s.foreignLanguages.join(', ') || '-'}</span></div>
             <div className="info-row"><span className="info-label">동아리</span><span className="info-value">{(s.clubs ?? []).join(', ') || '-'}</span></div>

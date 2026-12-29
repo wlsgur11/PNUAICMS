@@ -1,7 +1,11 @@
 'use client';
 
 import CountUp from '@/components/CountUp';
-import type { TotalTile } from '@/lib/dashboard-shape';
+import MetricInfo from './MetricInfo';
+import type { DashboardData, TotalTile } from '@/lib/dashboard-shape';
+
+const RECORDS_SOURCE = '산학·인턴십 실적 > 실적 업로드';
+const COMPANY_SOURCE = '기업 관리 (기업 리스트, 신규 기업 등록, 엑셀 입력)';
 
 /**
  * 실적 타일 넷.
@@ -17,8 +21,9 @@ import type { TotalTile } from '@/lib/dashboard-shape';
  * 차트가 이미 있어 한 화면에서 같은 것을 두 번 그리는 꼴이었고, 연간 집계를
  * 선으로 이은 것 자체가 없는 값을 지어내는 표기였다.
  */
-function Tile({ label, tile, year, unit, extra }: {
+function Tile({ label, tile, year, unit, extra, info }: {
   label: string;
+  info: React.ReactNode;
   tile: TotalTile;
   year: number;
   /** 큰 숫자 뒤에 붙일 단위. 기업은 곳, 과제·인턴십·MOU 는 건 */
@@ -32,7 +37,7 @@ function Tile({ label, tile, year, unit, extra }: {
   const { newThisYear } = tile;
   return (
     <div>
-      <div className="dash-metric-label">{label}</div>
+      <div className="dash-metric-label">{label}{info}</div>
       <div className="dash-metric-value">
         <CountUp end={tile.value} /><span className="unit">{unit}</span>
       </div>
@@ -61,11 +66,12 @@ function Tile({ label, tile, year, unit, extra }: {
   );
 }
 
-export default function TotalsCard({ totals, partnerCompanies, year }: {
+export default function TotalsCard({ totals, partnerCompanies, year, asOf }: {
   totals: { companies: TotalTile; projects: TotalTile; internships: TotalTile; mou: TotalTile };
   /** 실적이 붙은 기업 수. 관리 대상 기업 수와 다르다 */
   partnerCompanies: number;
   year: number;
+  asOf: DashboardData['asOf'];
 }) {
   return (
     <div className="card dash-card">
@@ -74,13 +80,25 @@ export default function TotalsCard({ totals, partnerCompanies, year }: {
         <p>산학 과제, 인턴십은 선택 연도 실적. 협력 기업, MOU는 현재 기준</p>
       </div>
       <div className="totals-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '22px 20px' }}>
-        <Tile label="협력 기업" tile={totals.companies} year={year} unit="곳" extra={`실적 있는 기업 ${partnerCompanies}곳`} />
-        <Tile label="산학 과제" tile={totals.projects} year={year} unit="건" />
+        <Tile label="협력 기업" tile={totals.companies} year={year} unit="곳" extra={`실적 있는 기업 ${partnerCompanies}곳`} info={
+          <MetricInfo label="협력 기업" asOf="지금 (화면을 연 시각)" source={COMPANY_SOURCE}
+            formula="관리 중인 기업 수. 실적 있는 기업은 산학 과제나 인턴십이 1건 이상 연결된 기업" />
+        } />
+        <Tile label="산학 과제" tile={totals.projects} year={year} unit="건" info={
+          <MetricInfo label="산학 과제" asOf={asOf.records} source={RECORDS_SOURCE}
+            formula={`${year}년도 산학 과제 건수. 전체 누적은 모든 연도 합계, 전년 대비는 ${year - 1}년 건수와의 차`} />
+        } />
         {/* 아래 인턴십 교육 실적 카드에 '교육인원 5765명' 이 있어서, 단위를 안
             붙이면 이 숫자가 인원인지 건수인지 한 화면에서 구분되지 않는다 */}
-        <Tile label="인턴십" tile={totals.internships} year={year} unit="건" />
+        <Tile label="인턴십" tile={totals.internships} year={year} unit="건" info={
+          <MetricInfo label="인턴십" asOf={asOf.records} source={RECORDS_SOURCE}
+            formula={`${year}년도 인턴십 건수(인원 아님). 전체 누적은 모든 연도 합계, 전년 대비는 ${year - 1}년 건수와의 차`} />
+        } />
         {/* MOU 는 체결일 칸이 없어 연도별로 가를 수 없다 */}
-        <Tile label="MOU 체결" tile={totals.mou} year={year} unit="건" extra="체결일이 없어 연도별 비교 불가" />
+        <Tile label="MOU 체결" tile={totals.mou} year={year} unit="건" extra="체결일이 없어 연도별 비교 불가" info={
+          <MetricInfo label="MOU 체결" asOf="지금 (화면을 연 시각)" source={COMPANY_SOURCE}
+            formula="관리 중인 기업 중 MOU 체결로 표시된 기업 수" />
+        } />
       </div>
     </div>
   );

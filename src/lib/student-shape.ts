@@ -27,6 +27,22 @@ export function toProgramList(v: unknown): string[] {
   return [];
 }
 
+/**
+ * 연락처 가림. 외부 자문(2026-12-10) 의견으로 학생 상세의 전화번호, 이메일은 가린 채 보여 주고
+ * '보기' 를 눌러야 전체가 나온다. 이름은 상담 상대를 찾아야 해서 가리지 않는다(#100).
+ * 화면 표시만 가린다. API 는 관리자 이상만 열려서 원래 값을 그대로 준다.
+ */
+export function maskPhone(v: string): string {
+  const d = v.replace(/\D/g, '');
+  return d.length >= 8 ? `${d.slice(0, 3)}-****-${d.slice(-4)}` : '****';
+}
+export function maskEmail(v: string): string {
+  const at = v.indexOf('@');
+  if (at < 1) return '****';
+  const id = v.slice(0, at);
+  return `${id.slice(0, 2)}${'*'.repeat(Math.max(2, id.length - 2))}${v.slice(at)}`;
+}
+
 export type CounselingItem = { id?: string; type: string; counselDate: string; counselor: string; content: string };
 
 export type StudentInternshipItem = {
