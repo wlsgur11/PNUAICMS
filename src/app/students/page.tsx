@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
+import ListActions from '@/components/ListActions';
 import PageHeader from '@/components/PageHeader';
 import FadeContent from '@/components/FadeContent';
 import { useUrlFilters, filterParams } from '@/lib/use-url-filters';
@@ -39,6 +40,7 @@ function StudentsPageInner() {
 
       <form onSubmit={(e) => { e.preventDefault(); apply(); }}>
         <div className="filter-bar">
+          <input placeholder="이름, 학번, 연락처, 이메일 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
           <select value={filters.department} onChange={(e) => set('department', e.target.value)}>
             <option value="">학과 전체</option>
             {(facets?.departments ?? []).map((v) => <option key={v} value={v}>{v}</option>)}
@@ -77,13 +79,7 @@ function StudentsPageInner() {
           <select value={filters.sort} onChange={(e) => set('sort', e.target.value)}>
             {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
-          <input placeholder="이름·학번·연락처·이메일 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
-          <div className="spacer" />
-          <button type="button" className="btn" onClick={reset}>초기화</button>
-          {/* 필터는 이미 자동 반영된다. 이 버튼은 디바운스를 건너뛰고 지금 바로 조회하는 용도. */}
-          <button className="btn btn-primary" type="submit">검색</button>
-          <button type="button" className="btn" onClick={() => router.push('/students/new')}>신규 등록</button>
-          <button type="button" className="btn" onClick={() => { window.location.href = `/api/students/export?${filterParams(applied).toString()}`; }}>엑셀 다운로드</button>
+          <ListActions applied={applied} onReset={reset} exportPath="/api/students/export" newHref="/students/new" />
         </div>
       </form>
 

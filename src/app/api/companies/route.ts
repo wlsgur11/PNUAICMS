@@ -10,7 +10,7 @@ import { companyCreateSchema } from '@/lib/validation';
 import { lookupCompany } from '@/lib/lookup';
 import { autoLinkRecords, findAliasConflict } from '@/lib/company-autolink';
 import { kstDate } from '@/lib/kst';
-import { companyWhere } from '@/lib/list-filters';
+import { companyWhere, companyOrderBy, sortByMeeting } from '@/lib/list-filters';
 
 export async function GET(req: Request) {
   return handle(async () => {
@@ -18,21 +18,8 @@ export async function GET(req: Request) {
     const sp = new URL(req.url).searchParams;
     const where = companyWhere(sp);
 
-    // 정렬: sort 파라미터로 동적 정렬. 이름순/연도/우선순위/상태/수정일 등.
     const sort = sp.get('sort') || 'name_asc';
-    const orderBy = (() => {
-      const nameAsc = { name: 'asc' as const };
-      switch (sort) {
-        case 'name_desc': return [{ name: 'desc' as const }];
-        case 'year_desc': return [{ joinYear: { sort: 'desc' as const, nulls: 'last' as const } }, nameAsc];
-        case 'year_asc': return [{ joinYear: { sort: 'asc' as const, nulls: 'last' as const } }, nameAsc];
-        case 'priority_asc': return [{ priority: { sort: 'asc' as const, nulls: 'last' as const } }, nameAsc];
-        case 'status_asc': return [{ status: 'asc' as const }, nameAsc];
-        case 'updated_desc': return [{ updatedAt: 'desc' as const }];
-        case 'meeting_desc': case 'meeting_asc': return [nameAsc]; // 최근미팅일은 컬럼이 아니라 fetch 후 정렬
-        default: return [nameAsc]; // name_asc
-      }
-    })();
+    const orderBy = companyOrderBy(sort);
 
     const companies = await prisma.company.findMany({
       where,
@@ -59,10 +46,7 @@ export async function GET(req: Request) {
       isActive: c.isActive,
     }));
 
-    // 컬럼이 아닌 파생값(최근미팅일)은 후처리 정렬
-    if (sort === 'meeting_desc') rows.sort((a, b) => (b.lastMeeting || '').localeCompare(a.lastMeeting || ''));
-    // 오래 연락 안 한 곳부터. 기록이 없는 곳은 다른 정렬처럼 맨 뒤로 보낸다
-    if (sort === 'meeting_asc') rows.sort((a, b) => (a.lastMeeting || '9999').localeCompare(b.lastMeeting || '9999'));
+    sortByMeeting(rows, sort, (r) => r.lastMeeting);
     return ok(rows);
   });
 }

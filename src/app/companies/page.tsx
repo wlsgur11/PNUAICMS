@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import Link from 'next/link';
+import ListActions from '@/components/ListActions';
 import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import PageHeader from '@/components/PageHeader';
@@ -77,11 +77,7 @@ function CompaniesInner() {
 
       <form onSubmit={(e) => { e.preventDefault(); apply(); }}>
         <div className="filter-bar">
-          <input
-            placeholder="기업명 검색"
-            value={filters.q}
-            onChange={(e) => set('q', e.target.value)}
-          />
+          <input placeholder="기업명 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
           <select value={filters.priority} onChange={(e) => set('priority', e.target.value)}>
             <option value="">우선순위 전체</option>
             {ENUMS.PRIORITY.map((p) => <option key={p} value={p}>{p} 등급</option>)}
@@ -102,22 +98,7 @@ function CompaniesInner() {
           >
             상세 조건{activeCount > 0 ? ` ${activeCount}개` : ''} {expanded ? '▴' : '▾'}
           </button>
-          <div className="spacer" />
-          <button type="button" className="btn" onClick={reset}>초기화</button>
-          {/* 필터는 이미 자동 반영된다. 이 버튼은 디바운스를 건너뛰고 지금 바로 조회하는 용도. */}
-          <button className="btn btn-primary" type="submit">검색</button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              const params = filterParams(filters).toString();
-              window.location.href = `/api/companies/export${params ? `?${params}` : ''}`;
-            }}
-            title="현재 검색 조건의 결과를 엑셀(.xlsx)로 내려받습니다."
-          >
-            엑셀 다운로드
-          </button>
-          <Link className="btn" href="/companies/new">＋ 신규 등록</Link>
+          <ListActions applied={applied} onReset={reset} exportPath="/api/companies/export" newHref="/companies/new" />
         </div>
 
         <div id="company-filters-more" hidden={!expanded}>
