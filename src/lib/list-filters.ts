@@ -162,4 +162,25 @@ export function companyWhere(sp: URLSearchParams): Prisma.CompanyWhereInput {
   return { AND: and };
 }
 
+/** 기업 목록 정렬. 목록 화면과 엑셀 내려받기가 같은 순서를 쓴다 */
+export function companyOrderBy(sort: string): Prisma.CompanyOrderByWithRelationInput[] {
+  const nameAsc = { name: 'asc' as const };
+  switch (sort) {
+    case 'name_desc': return [{ name: 'desc' }];
+    case 'year_desc': return [{ joinYear: { sort: 'desc', nulls: 'last' } }, nameAsc];
+    case 'year_asc': return [{ joinYear: { sort: 'asc', nulls: 'last' } }, nameAsc];
+    case 'priority_asc': return [{ priority: { sort: 'asc', nulls: 'last' } }, nameAsc];
+    case 'status_asc': return [{ status: 'asc' }, nameAsc];
+    case 'updated_desc': return [{ updatedAt: 'desc' }];
+    default: return [nameAsc]; // name_asc, 최근미팅일 정렬(컬럼이 아니라 fetch 후 sortByMeeting)
+  }
+}
+
+/** 최근 미팅일은 컬럼이 아니라 이력에서 나온 값이라 가져온 뒤 정렬한다. 기록 없는 곳은 맨 뒤 */
+export function sortByMeeting<T>(rows: T[], sort: string, meeting: (r: T) => string): T[] {
+  if (sort === 'meeting_desc') rows.sort((a, b) => (meeting(b) || '').localeCompare(meeting(a) || ''));
+  if (sort === 'meeting_asc') rows.sort((a, b) => (meeting(a) || '9999').localeCompare(meeting(b) || '9999'));
+  return rows;
+}
+
 export const isJunkValue = (s: string) => /^[\d.,%\s]+$/.test(s);

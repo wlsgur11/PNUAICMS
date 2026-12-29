@@ -3,6 +3,7 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import useSWR from 'swr';
+import ListActions from '@/components/ListActions';
 import PageHeader from '@/components/PageHeader';
 import FadeContent from '@/components/FadeContent';
 import { useUrlFilters, filterParams } from '@/lib/use-url-filters';
@@ -54,6 +55,7 @@ function ProjectsPageInner() {
 
       <form onSubmit={(e) => { e.preventDefault(); apply(); }}>
         <div className="filter-bar">
+          <input placeholder="기업, 교수, 연구주제 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
           <select value={filters.year} onChange={(e) => set('year', e.target.value)}>
             <option value="">연도 전체</option>
             {(facets?.years ?? []).map((y) => <option key={y} value={String(y)}>{y}</option>)}
@@ -76,12 +78,7 @@ function ProjectsPageInner() {
             <option value="">트랙 전체</option>
             {(facets?.track ?? []).map((v) => <option key={v} value={v}>{v}</option>)}
           </select>
-          <input placeholder="기업·교수·연구주제 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
-          <div className="spacer" />
-          <button type="button" className="btn" onClick={reset}>초기화</button>
-          {/* 필터는 이미 자동 반영된다. 이 버튼은 디바운스를 건너뛰고 지금 바로 조회하는 용도. */}
-          <button className="btn btn-primary" type="submit">검색</button>
-          <button type="button" className="btn" onClick={() => { window.location.href = `/api/projects/export?${filterParams(applied).toString()}`; }}>엑셀 다운로드</button>
+          <ListActions applied={applied} onReset={reset} exportPath="/api/projects/export" />
         </div>
       </form>
 

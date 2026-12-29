@@ -10,7 +10,7 @@ import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
 import { COLLAB_FIELDS } from '@/lib/enums';
 import { kstDate } from '@/lib/kst';
-import { companyWhere } from '@/lib/list-filters';
+import { companyWhere, companyOrderBy, sortByMeeting } from '@/lib/list-filters';
 
 const COLLAB_KEYS = [
   'internship', 'industryProject', 'curriculumCommittee', 'guestLecture',
@@ -24,9 +24,10 @@ export async function GET(req: Request) {
 
   const where = companyWhere(sp); // 목록 GET 과 같은 함수
 
+  const sort = sp.get('sort') || 'name_asc';
   const companies = await prisma.company.findMany({
     where,
-    orderBy: { name: 'asc' },
+    orderBy: companyOrderBy(sort), // 화면 목록과 같은 순서
     include: {
       collaboration: true,
       histories: { orderBy: { contactDate: 'desc' }, take: 1, select: { contactDate: true } },
@@ -38,6 +39,8 @@ export async function GET(req: Request) {
       },
     },
   });
+
+  sortByMeeting(companies, sort, (c) => c.histories[0]?.contactDate ?? '');
 
   // ── 워크북 작성 ──
   const wb = new ExcelJS.Workbook();

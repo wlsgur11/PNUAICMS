@@ -3,6 +3,7 @@
 import { Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
+import ListActions from '@/components/ListActions';
 import PageHeader from '@/components/PageHeader';
 import FadeContent from '@/components/FadeContent';
 import { useUrlFilters, filterParams } from '@/lib/use-url-filters';
@@ -52,6 +53,7 @@ function InternshipsPageInner() {
 
       <form onSubmit={(e) => { e.preventDefault(); apply(); }}>
         <div className="filter-bar">
+          <input placeholder="기업, 프로그램 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} style={{ flex: '1 1 220px' }} />
           <select value={filters.year} onChange={(e) => set('year', e.target.value)}>
             <option value="">연도 전체</option>
             {(facets?.years ?? []).map((y) => <option key={y} value={String(y)}>{y}</option>)}
@@ -68,12 +70,7 @@ function InternshipsPageInner() {
             <option value="">국내외 전체</option>
             {(facets?.domestic ?? []).map((v) => <option key={v} value={v}>{v}</option>)}
           </select>
-          <input placeholder="기업·프로그램 검색" value={filters.q} onChange={(e) => set('q', e.target.value)} />
-          <div className="spacer" />
-          <button type="button" className="btn" onClick={reset}>초기화</button>
-          {/* 필터는 이미 자동 반영된다. 이 버튼은 디바운스를 건너뛰고 지금 바로 조회하는 용도. */}
-          <button className="btn btn-primary" type="submit">검색</button>
-          <button type="button" className="btn" onClick={() => { window.location.href = `/api/internships/export?${filterParams(applied).toString()}`; }}>엑셀 다운로드</button>
+          <ListActions applied={applied} onReset={reset} exportPath="/api/internships/export" />
         </div>
       </form>
 
