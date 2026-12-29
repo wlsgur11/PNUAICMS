@@ -4,7 +4,10 @@ import { useState } from 'react';
 import Link from 'next/link';
 import TrendChart from './TrendChart';
 import GoalTrendChart from './GoalTrendChart';
-import type { GoalMetric, GoalTrendPoint, HeadcountBaseline, SwcuSummary, TrendPoint } from '@/lib/dashboard-shape';
+import MetricInfo from './MetricInfo';
+import type { DashboardData, GoalMetric, GoalTrendPoint, HeadcountBaseline, SwcuSummary, TrendPoint } from '@/lib/dashboard-shape';
+
+const RATIO_SOURCE = '산학·인턴십 실적 > 실적 업로드 (실적 엑셀 \'전체현황\' 시트)';
 
 const pct = (n: number | null) => (n == null ? '-' : `${(n * 100).toFixed(1)}%`);
 
@@ -13,7 +16,7 @@ const pct = (n: number | null) => (n == null ? '-' : `${(n * 100).toFixed(1)}%`)
  * 지표마다 카드를 쪼개지 않는 것이 관리자 템플릿의 일반적인 방식이다.
  * 색은 달성 여부에만 쓴다. 미달은 기본 글자색으로 두고 빨강을 남용하지 않는다.
  */
-function Metric({ label, m }: { label: string; m: GoalMetric }) {
+function Metric({ label, m, info }: { label: string; m: GoalMetric; info: React.ReactNode }) {
   const met = m.target != null && m.achieved != null && m.achieved >= m.target;
   // 막대 끝은 목표의 1.25배(또는 실적이 더 크면 실적)까지. 목표 눈금이 막대 안쪽에 오게 한다
   const scale = Math.max((m.target ?? 0) * 1.25, (m.achieved ?? 0) * 1.05, 0.01);
@@ -22,7 +25,7 @@ function Metric({ label, m }: { label: string; m: GoalMetric }) {
 
   return (
     <div>
-      <div className="dash-metric-label">{label}</div>
+      <div className="dash-metric-label">{label}{info}</div>
       <div className={`dash-metric-value${met ? ' met' : ''}`}>{pct(m.achieved)}</div>
       {/* 막대는 실적, 검은 세로선은 목표. 선을 넘으면 초록 */}
       <div className="goal-bar">
@@ -82,9 +85,10 @@ function BaselineStrip({ h }: { h: HeadcountBaseline }) {
   );
 }
 
-export default function GoalCard({ industry, internship, swcu, year, trend, goalTrend, headcount }: {
+export default function GoalCard({ industry, internship, swcu, year, trend, goalTrend, headcount, asOf }: {
   industry: GoalMetric; internship: GoalMetric; swcu: SwcuSummary; year: number;
   trend: TrendPoint[]; goalTrend: GoalTrendPoint[]; headcount: HeadcountBaseline;
+  asOf: DashboardData['asOf'];
 }) {
   const swcuDiff = swcu.prevMet != null ? swcu.met - swcu.prevMet : null;
   // 건수 추이와 달성률 추이는 다른 이야기다. 건수가 늘어도 재학생이 더 늘면
@@ -98,10 +102,20 @@ export default function GoalCard({ industry, internship, swcu, year, trend, goal
               </div>
 
       <div className="dash-metrics">
-        <Metric label="산학협력 참여율" m={industry} />
-        <Metric label="인턴십 참여율" m={internship} />
+        {/* 참여율은 CMS 가 다시 계산하지 않고 엑셀 값을 그대로 쓴다. 산출식을 지어 적지 않는다 */}
+        <Metric label="산학협력 참여율" m={industry} info={
+          <MetricInfo label="산학협력 참여율" asOf={asOf.yearStat} source={RATIO_SOURCE}
+            formula={`${year}년 산학협력 달성치와 목표치를 엑셀에서 그대로 가져옴. 참여 학부생 수와 아래 재학생, 목표인원이 근거`} />
+        } />
+        <Metric label="인턴십 참여율" m={internship} info={
+          <MetricInfo label="인턴십 참여율" asOf={asOf.yearStat} source={RATIO_SOURCE}
+            formula={`${year}년 인턴십 달성치와 목표치를 엑셀에서 그대로 가져옴. 참여 학부생 수와 아래 재학생, 목표인원이 근거`} />
+        } />
         <div>
-          <div className="dash-metric-label">SW중심대학 지표</div>
+          <div className="dash-metric-label">SW중심대학 지표
+            <MetricInfo label="SW중심대학 지표" asOf={asOf.swcu} source="SW중심대학 성과 > 실적 엑셀 업로드"
+              formula={`${year}년 지표 중 실적이 목표 이상이면 달성. 목표나 실적이 비어 있으면 판정 없음`} />
+          </div>
           <div className="dash-metric-value">
             {swcu.met}<span className="unit">/ {swcu.total}</span>
           </div>

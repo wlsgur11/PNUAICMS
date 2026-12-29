@@ -89,8 +89,9 @@ export default function DashboardPage() {
             trend={data.trend}
             goalTrend={data.goalTrend}
             headcount={data.headcount}
+            asOf={data.asOf}
           />
-          <TotalsCard totals={data.totals} partnerCompanies={data.partnerCompanies} year={data.year} />
+          <TotalsCard totals={data.totals} partnerCompanies={data.partnerCompanies} year={data.year} asOf={data.asOf} />
         </div>
       </FadeContent>
 
