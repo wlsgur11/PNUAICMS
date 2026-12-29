@@ -1698,6 +1698,23 @@ table.data-table {
   font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
 }
 .dash-metric-sub { font-size: calc(12px * var(--fs, 1)); color: var(--text-3); margin-top: 8px; line-height: 1.5; }
+/* 지표 이름 옆 산출 기준 (i). 누르면 아래로 상자가 열린다 */
+.metric-info { position: relative; display: inline-block; margin-left: 6px; vertical-align: 1px; }
+.metric-info-btn {
+  width: 16px; height: 16px; padding: 0; border: 1px solid var(--slate-300); border-radius: 50%;
+  background: var(--surface); color: var(--text-3); font: 600 10px/14px Georgia, serif; font-style: italic; cursor: pointer;
+}
+.metric-info-btn:hover, .metric-info-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.metric-info-box {
+  position: absolute; top: calc(100% + 6px); left: -8px; z-index: 20; width: min(300px, 80vw);
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--slate-300); border-radius: var(--radius-sm);
+  box-shadow: 0 6px 18px rgba(28, 27, 25, .12);
+  font-size: calc(12.5px * var(--fs, 1)); font-weight: 400; line-height: 1.5; color: var(--text-2); text-align: left; white-space: normal;
+}
+.metric-info-box b { font-weight: 600; color: var(--text-1); white-space: nowrap; }
+/* 오른쪽 칸 지표는 상자를 왼쪽으로 열어 화면 밖으로 안 나가게 */
+.dash-metrics > div:last-child .metric-info-box, .totals-grid > div:nth-child(even) .metric-info-box { left: auto; right: -8px; }
 .dash-metric-value.met { color: var(--green-600); }
 /* 큰 숫자 뒤 단위. 숫자와 같은 크기로 붙이면 24px 숫자끼리의 크기 비교가 흐려진다.
    확실히 작고 연해야 단위는 읽히면서 숫자가 주가 된다 */
