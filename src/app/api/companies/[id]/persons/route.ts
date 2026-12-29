@@ -2,6 +2,7 @@
  * GET  /api/companies/:id/persons — 실무자 목록
  * POST /api/companies/:id/persons — 실무자 추가
  */
+import { logChange } from '@/lib/change-log';
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
 import { ok, fail, handle } from '@/lib/http';
@@ -33,6 +34,7 @@ export async function POST(req: Request, ctx: Ctx) {
       const code = await nextCode(tx, 'person');
       return tx.contactPerson.create({ data: { code, companyId: params.id, ...parsed.data, createdBy: user.email } });
     });
+    await logChange({ scope: 'company', scopeId: params.id, target: 'person', action: 'create', label: person.name, after: person, by: user.email });
     return ok(person, { status: 201 });
   });
 }

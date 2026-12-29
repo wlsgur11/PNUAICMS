@@ -10,6 +10,7 @@ import { companyCreateSchema } from '@/lib/validation';
 import { lookupCompany } from '@/lib/lookup';
 import { autoLinkRecords, findAliasConflict } from '@/lib/company-autolink';
 import { kstDate } from '@/lib/kst';
+import { logChange } from '@/lib/change-log';
 import { companyWhere, companyOrderBy, sortByMeeting } from '@/lib/list-filters';
 
 export async function GET(req: Request) {
@@ -112,6 +113,7 @@ export async function POST(req: Request) {
         where: { id: dup.id },
         data: { ...patch, updatedBy: user.email, version: { increment: 1 } },
       });
+      await logChange({ scope: 'company', scopeId: dup.id, target: 'company', action: 'update', before: dup, after: reactivated, by: user.email });
       await autoLinkRecords(reactivated.id, reactivated.name, reactivated.aliases);
       return ok({ id: reactivated.id, code: reactivated.code, reactivated: true, auto }, { status: 200 });
     }
@@ -152,6 +154,7 @@ export async function POST(req: Request) {
       });
     });
 
+    await logChange({ scope: 'company', scopeId: company.id, target: 'company', action: 'create', after: company, by: user.email });
     await autoLinkRecords(company.id, company.name, company.aliases);
     return ok({ id: company.id, code: company.code, auto }, { status: 201 });
   });

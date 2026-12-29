@@ -3,6 +3,7 @@
  * PUT /api/students/:studentNo — 수정(상담·인턴십 replace-all)
  */
 import { Prisma } from '@prisma/client';
+import { logChange } from '@/lib/change-log';
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
 import { ok, fail, handle, ConflictError } from '@/lib/http';
@@ -90,8 +91,8 @@ export async function PUT(req: Request, ctx: Ctx) {
     if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? '입력값 오류', 422);
     const d = parsed.data;
 
-    const exists = await prisma.student.findUnique({ where: { studentNo: params.studentNo }, select: { version: true } });
-    if (!exists) return fail('학생을 찾을 수 없습니다.', 404);
+    const before = await prisma.student.findUnique({ where: { studentNo: params.studentNo } });
+    if (!before) return fail('학생을 찾을 수 없습니다.', 404);
 
     // 학번 변경. 같은 학번이 이미 있으면 덮어쓸 수 없다. 그건 두 학생을 합치는
     // 일이라 화면에서 옮기고 지우셔야 한다
@@ -151,7 +152,12 @@ export async function PUT(req: Request, ctx: Ctx) {
         }
       }
     });
-    const after = await prisma.student.findUnique({ where: { studentNo: finalNo }, select: { version: true } });
+    const after = await prisma.student.findUnique({ where: { studentNo: finalNo } });
+    if (after) {
+      // 학번을 바꾸면 그동안의 이력도 새 학번 화면에 이어서 보이게 옮긴다
+      if (newNo) await prisma.changeLog.updateMany({ where: { scope: 'student', scopeId: params.studentNo }, data: { scopeId: newNo } }).catch(() => {});
+      await logChange({ scope: 'student', scopeId: finalNo, target: 'student', action: 'update', before, after, by: user.email });
+    }
     return ok({ studentNo: finalNo, version: after?.version });
   });
 }
@@ -169,7 +175,7 @@ export async function PUT(req: Request, ctx: Ctx) {
 export async function DELETE(_req: Request, ctx: Ctx) {
   const params = await ctx.params;
   return handle(async () => {
-    await requireRole('ADMIN');
+    const user = await requireRole('ADMIN');
     const s = await prisma.student.findUnique({
       where: { studentNo: params.studentNo },
       select: {
@@ -180,6 +186,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
     if (!s) return fail('학생을 찾을 수 없습니다.', 404);
 
     await prisma.student.delete({ where: { studentNo: params.studentNo } });
+    await logChange({ scope: 'student', scopeId: params.studentNo, target: 'student', action: 'delete', label: s.name, by: user.email });
     return ok({
       deleted: true,
       studentNo: params.studentNo,

@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import useSWR, { mutate as globalMutate } from 'swr';
+import ChangeHistory from '@/components/ChangeHistory';
 import { api, today } from '@/lib/client';
 import { toast } from '@/components/Toaster';
 import PageHeader from '@/components/PageHeader';
@@ -59,7 +60,7 @@ export default function CompanyDetailPage() {
   const [showSummary, setShowSummary] = useState(false);
 
   // 변경 후 상세 + 목록 + 대시보드 캐시 모두 무효화
-  const reload = async () => { await refresh(); revalidateAllCompanies(); };
+  const reload = async () => { await refresh(); revalidateAllCompanies(); globalMutate(`/api/change-logs?scope=company&id=${encodeURIComponent(id)}`); };
 
   async function deactivate() {
     if (!confirm('이 기업을 비활성 처리할까요? (데이터는 보존되며 목록에서 숨겨집니다)')) return;
@@ -306,6 +307,8 @@ export default function CompanyDetailPage() {
           )}
         </div>
       </div>
+
+      <ChangeHistory scope="company" id={id} />
 
       {/* 모달: 추가 */}
       {modal === 'person' && <PersonModal companyId={id} onClose={() => setModal(null)} onSaved={() => { setModal(null); reload(); }} />}

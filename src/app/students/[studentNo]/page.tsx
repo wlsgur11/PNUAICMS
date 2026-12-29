@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import useSWR, { mutate as globalMutate } from 'swr';
+import ChangeHistory from '@/components/ChangeHistory';
 import PageHeader from '@/components/PageHeader';
 import { api, today } from '@/lib/client';
 import { toast } from '@/components/Toaster';
@@ -385,6 +386,7 @@ export default function StudentDetailPage() {
 
       <TopcitCard studentNo={studentNo} />
       <CareerSurveyCard studentNo={studentNo} />
+      <ChangeHistory scope="student" id={s.studentNo} />
 
       {selectedProjectId && (
         <div className="modal-root">

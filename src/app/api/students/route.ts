@@ -3,6 +3,7 @@
  * POST /api/students  — 학생 등록 (상담·인턴십 배열 포함)
  */
 import { Prisma } from '@prisma/client';
+import { logChange } from '@/lib/change-log';
 import { prisma } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
 import { ok, fail, handle } from '@/lib/http';
@@ -78,7 +79,7 @@ export async function POST(req: Request) {
     const counselings = (d.counselings ?? []).filter((c) => c.counselDate || c.counselor || c.content);
     const internships = (d.internships ?? []).filter((i) => i.internshipType || i.companyName || i.activityDate || i.durationWeeks != null);
 
-    await prisma.student.create({
+    const created = await prisma.student.create({
       data: {
         studentNo: d.studentNo,
         name: d.name,
@@ -102,6 +103,7 @@ export async function POST(req: Request) {
         manualInternships: { create: internships.map((i) => ({ internshipType: i.internshipType || null, companyName: i.companyName || null, durationWeeks: i.durationWeeks ?? null, activityDate: i.activityDate || null, createdBy: user.email })) },
       },
     });
+    await logChange({ scope: 'student', scopeId: d.studentNo, target: 'student', action: 'create', after: created, by: user.email });
     return ok({ studentNo: d.studentNo });
   });
 }
