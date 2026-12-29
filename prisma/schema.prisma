@@ -524,3 +524,21 @@ model TopcitResult {
   @@index([studentNo])
   @@map("topcit_results")
 }
+
+// ── 수정 이력 (12/10 전문가 점검 #5) ───────────────────────
+// 누가, 언제, 무엇을 바꿨는지. 기업 상세와 학생 상세 아래에 보인다.
+// 대상이 지워져도 기록은 남긴다(외래키 없음).
+model ChangeLog {
+  id      String   @id @default(cuid())
+  scope   String // 어느 화면 이력에 보일지: company | student
+  scopeId String // 기업 id 또는 학번
+  target  String // company | collaboration | person | student
+  label   String? // 실무자 이름처럼 같은 화면에 대상이 여럿일 때 구분
+  action  String // create | update | deactivate | delete
+  changes Json? // { 필드: [이전, 이후] }. 연락처, 이메일은 값 없이 바뀐 것만
+  by      String? // 이메일
+  at      DateTime @default(now())
+
+  @@index([scope, scopeId, at])
+  @@map("change_logs")
+}
